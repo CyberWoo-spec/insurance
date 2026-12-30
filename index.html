@@ -1,0 +1,2193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="보상체크 · 내 보험 청구 도우미 — 말로 물어보고, 1회 위임으로 확인하고, 내 약관 기준으로 정확히. 청구 가능 여부·근거 약관·필요 서류·지급액 대조를 한 화면에서.">
+<meta name="theme-color" content="#0F3D5E">
+<title>보상체크 · 내 보험 청구 도우미</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F3D5E'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V9l8-3z' fill='none' stroke='%230EA5A4' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 15.8l2.4 2.4 4.6-4.8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy: #0F3D5E;
+    --navy-2: #0B2E47;
+    --teal: #0EA5A4;
+    --teal-d: #0B8281;
+    --teal-bg: #E4F6F6;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --line: #DCE6EE;
+    --line-2: #EEF3F7;
+    --ink: #0F1F2E;
+    --muted: #516475;
+    --faint: #8496A6;
+    --ok: #0E7A4A;
+    --ok-bg: #E3F5EC;
+    --warn: #A15C00;
+    --warn-bg: #FFF3D8;
+    --bad: #B42318;
+    --bad-bg: #FDEBE9;
+    --info-bg: #E8F1F8;
+    --radius: 18px;
+    --shadow: 0 6px 20px rgba(15, 61, 94, .07);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Pretendard Variable", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input, button, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--teal-d); }
+
+  .glyph { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+  /* ---------- 카카오톡 인앱 브라우저 안내 배너 ---------- */
+  .kakao-banner {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 8px 8px 14px;
+    background: var(--warn-bg); color: var(--ink); font-size: 13px; line-height: 1.4;
+  }
+  .kakao-banner p { margin: 0; flex: 1 1 auto; min-width: 0; }
+  .kakao-banner .btn { flex: 0 0 auto; }
+
+  /* ---------- 상단 ---------- */
+  .top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top-inner { max-width: 880px; margin: 0 auto; padding: 12px 16px 8px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 13px;
+    background: linear-gradient(140deg, var(--navy) 0%, #14557E 55%, var(--teal) 130%);
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .logo .glyph { width: 26px; height: 26px; }
+  .brand-txt { min-width: 0; }
+  h1 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.02em; color: var(--navy); }
+  h1 .sep { color: var(--teal); }
+  .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 880px; margin: 0 auto; padding: 6px 16px 10px; }
+  .tabs button {
+    border: 0; background: var(--line-2); color: var(--muted);
+    padding: 10px 4px; border-radius: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    min-height: 44px;
+  }
+  .tabs button[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 4px 12px rgba(15,61,94,.22); }
+
+  /* ---------- 레이아웃 ---------- */
+  .wrap { max-width: 880px; margin: 0 auto; padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--line-2); min-width: 0; }
+  .card > * + * { margin-top: 10px; }
+  .card-title { margin: 0; font-size: 16.5px; letter-spacing: -.01em; color: var(--navy); }
+  .sec-title { margin: 0 0 8px; font-size: 15px; color: var(--navy); display: flex; align-items: center; gap: 6px; }
+  .caption, .hint { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .tiny { margin: 8px 0 0; font-size: 12px; color: var(--faint); line-height: 1.5; }
+  .center { text-align: center; }
+  .opt { font-weight: 500; color: var(--faint); font-size: 12px; }
+  .red { color: var(--bad); font-weight: 600; font-size: 12px; }
+
+  /* ---------- 입력 ---------- */
+  input[type="text"], input[type="tel"], input[type="number"], input[type="search"], textarea {
+    width: 100%; min-height: 46px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; font-size: 16px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14,165,164,.16); }
+  .field-label, fieldset legend { display: block; font-size: 13.5px; font-weight: 700; color: var(--navy); margin: 0 0 6px; padding: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .field + .field, .field { margin-top: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 .field + .field { margin-top: 0; }
+  .grid2 .field.span2 { grid-column: 1 / -1; }
+
+  /* ---------- 버튼 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 46px; padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: #fff; color: var(--navy); font-size: 14.5px; font-weight: 700; line-height: 1.25; text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--teal); }
+  .btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .btn.primary:hover { background: var(--navy-2); }
+  .btn.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--muted); }
+  .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .btn.sm { min-height: 40px; padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+  .btn.block { display: flex; width: 100%; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); flex: 0 0 40px; }
+  .icon-btn:hover { background: var(--line-2); }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row-btns .btn { flex: 1 1 150px; }
+
+  /* ---------- 칩 ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 8px 13px;
+    border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--navy);
+    font-size: 13.5px; font-weight: 600; line-height: 1.3; text-align: left;
+  }
+  .chip:hover { border-color: var(--teal); }
+  .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* ---------- 음성 ---------- */
+  .mic-row { display: flex; align-items: center; gap: 16px; padding: 6px 0 4px; }
+  .mic-btn {
+    position: relative; width: 76px; height: 76px; flex: 0 0 76px; border-radius: 50%; border: 0;
+    background: linear-gradient(145deg, var(--teal) 0%, var(--teal-d) 100%); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px rgba(14,165,164,.35);
+  }
+  .mic-btn .glyph { width: 34px; height: 34px; }
+  .mic-btn.listening { background: linear-gradient(145deg, #11557C, var(--navy)); box-shadow: 0 0 0 0 rgba(14,165,164,.5); animation: pulse 1.3s infinite; }
+  .mic-btn.listening .glyph { color: #9FE5E4; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(14,165,164,.5); }
+    70% { box-shadow: 0 0 0 18px rgba(14,165,164,0); }
+    100% { box-shadow: 0 0 0 0 rgba(14,165,164,0); }
+  }
+  .mic-info { min-width: 0; }
+  .mic-status { font-weight: 800; color: var(--navy); font-size: 15px; }
+  .mic-btn.listening ~ .mic-info .mic-status { color: var(--teal-d); }
+  .mic-hint { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .voice-note { background: var(--info-bg); border: 1px solid #CFE2F0; border-radius: 14px; padding: 12px 12px 10px; }
+  .vn-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .vn-title { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--navy); font-size: 14px; }
+  .vn-body { margin: 6px 0 0; font-size: 13.5px; color: var(--ink); line-height: 1.55; }
+
+  .ask-row { display: flex; gap: 8px; align-items: stretch; }
+  .ask-row input { flex: 1 1 auto; min-width: 0; }
+  .ask-row .btn { flex: 0 0 auto; }
+
+  /* ---------- 결과 ---------- */
+  .empty-card { color: var(--muted); font-size: 14px; text-align: center; padding: 26px 18px; }
+  .empty-card p { margin: 0; }
+
+  .res-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .res-q { font-weight: 800; font-size: 16px; color: var(--ink); }
+  .res-sub { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+  .vbadge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .v-high { background: var(--ok-bg); color: var(--ok); }
+  .v-cond { background: var(--warn-bg); color: var(--warn); }
+  .v-check { background: var(--info-bg); color: var(--navy); }
+  .v-excl { background: var(--bad-bg); color: var(--bad); }
+
+  .pcard { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #FCFDFE; }
+  .pcard + .pcard { margin-top: 10px; }
+  .pcard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .pcard-title { font-weight: 800; color: var(--navy); font-size: 14.5px; line-height: 1.35; }
+  .pcard-title .yr { font-weight: 500; color: var(--faint); font-size: 12.5px; }
+  .pcard-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .badge.sample { background: var(--teal-bg); color: var(--teal-d); }
+
+  .evi-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .evi-list li { display: flex; align-items: flex-start; gap: 6px; font-size: 13.5px; line-height: 1.55; }
+  .evi-tag { flex: 0 0 auto; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-top: 2px; white-space: nowrap; }
+  .evi-tag.cov { background: var(--ok-bg); color: var(--ok); }
+  .evi-tag.cond { background: var(--warn-bg); color: var(--warn); }
+  .evi-tag.excl { background: var(--bad-bg); color: var(--bad); }
+  .evi-tag.neu { background: var(--line-2); color: var(--muted); }
+  .evi-txt { color: var(--ink); }
+  .empty-line { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+  .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .checklist label { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; cursor: pointer; padding: 6px 8px; border-radius: 10px; background: #F7FAFC; }
+  .checklist input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal); flex: 0 0 20px; }
+
+  .tip-card { border-left: 4px solid var(--teal); }
+  .tip-card p, .caution-card p { margin: 0; font-size: 14px; line-height: 1.6; }
+  .caution-card { border-left: 4px solid #E0A106; background: #FFFDF5; }
+  .caution-card .sec-title { color: var(--warn); }
+
+  /* ---------- 위임장 ---------- */
+  .notice-card { background: linear-gradient(160deg, #F2F9FA 0%, #FFFFFF 70%); border: 1.5px solid #BFE3E2; }
+  .notice-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .notice-head h2 { margin: 0; font-size: 16.5px; color: var(--navy); }
+  .badge.one { background: var(--navy); color: #fff; padding: 4px 10px; font-size: 12px; }
+  .notice-list { margin: 4px 0 0; padding: 0 0 0 18px; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+  .notice-list b { color: var(--navy); margin-right: 4px; }
+
+  .radio-row, .check-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #F7FAFC; font-size: 14px; line-height: 1.5; cursor: pointer; }
+  .radio-row + .radio-row, .check-row + .check-row { margin-top: 6px; }
+  .radio-row input, .check-row input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--teal); flex: 0 0 20px; }
+
+  .sig-wrap { position: relative; border: 1.5px dashed #B9CBDA; border-radius: 14px; background: #fff; overflow: hidden; }
+  #sigCanvas { display: block; width: 100%; height: 170px; touch-action: none; cursor: crosshair; }
+  .sig-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: var(--faint); font-size: 14px; }
+  .sig-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .sig-tools .hint { margin: 0; }
+
+  .form-err { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  .form-err b { display: block; margin-bottom: 4px; }
+  .form-err ul { margin: 0; padding-left: 18px; }
+
+  .done-head { display: flex; align-items: center; gap: 12px; }
+  .done-icon { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+  .done-head h3 { margin: 0; font-size: 17px; color: var(--navy); }
+  .done-head .hint { margin-top: 2px; }
+  .code-box { display: flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; border-radius: 14px; padding: 12px 14px; margin-top: 12px; flex-wrap: wrap; }
+  .code-label { font-size: 12px; opacity: .8; }
+  .code-box strong { flex: 1 1 auto; font-size: 20px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .code-box .btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); color: #fff; }
+  .sum-list { margin: 12px 0 0; display: grid; grid-template-columns: 86px 1fr; gap: 6px 10px; font-size: 13.5px; }
+  .sum-list dt { color: var(--muted); font-weight: 600; }
+  .sum-list dd { margin: 0; color: var(--ink); font-weight: 600; }
+
+  /* ---------- 모니터 ---------- */
+  .steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .steps li { text-align: center; font-size: 11.5px; color: var(--faint); line-height: 1.3; position: relative; padding-top: 26px; }
+  .steps li::before { content: attr(data-n); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .steps li.done { color: var(--ok); }
+  .steps li.done::before { content: "✓"; background: var(--ok); color: #fff; }
+  .steps li.active { color: var(--navy); font-weight: 800; }
+  .steps li.active::before { background: var(--teal); color: #fff; }
+  .steps li.skip { color: var(--faint); }
+  .steps li.skip::before { content: "–"; background: var(--line-2); color: var(--faint); }
+  .mon-code-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mon-code { font-size: 19px; font-weight: 800; color: var(--navy); letter-spacing: .01em; }
+  .stat-badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: var(--info-bg); color: var(--navy); }
+  .stat-badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .stat-badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .stat-badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .stat-badge.gray { background: var(--line-2); color: var(--muted); }
+  .stat-badge.dark { background: var(--navy); color: #fff; }
+
+  .kv { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; margin: 8px 0 0; font-size: 13.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-weight: 600; }
+
+  .kw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .kwchip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .kwchip.v-high { background: var(--ok-bg); color: var(--ok); }
+  .kwchip.v-cond { background: var(--warn-bg); color: var(--warn); }
+  .kwchip.v-check { background: var(--info-bg); color: var(--navy); }
+  .kwchip.v-excl { background: var(--bad-bg); color: var(--bad); }
+
+  .ans-items { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .ans-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #FBFDFE; }
+  .ai-name { font-weight: 800; color: var(--navy); font-size: 14.5px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ai-amt { color: var(--teal-d); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ai-note { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .ans-sec { margin-top: 10px; }
+  .ans-sec h4 { margin: 0 0 3px; font-size: 13px; color: var(--navy); }
+  .ans-sec p { margin: 0; font-size: 13.5px; line-height: 1.6; white-space: pre-line; }
+  .ans-sec.warn p { color: #7A4A00; }
+  .placeholder-box { background: var(--line-2); border-radius: 12px; padding: 14px; font-size: 13.5px; color: var(--muted); text-align: center; }
+
+  /* 지급액 대조표 */
+  .claim-table { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .ct-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #FBFDFE; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ct-row .ct-name { grid-column: 1 / -1; min-height: 42px; font-size: 15px; }
+  .ct-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ct-cell span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .ct-cell input { min-height: 42px; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+  .ct-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ct-diff { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ct-judge { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+  .ct-judge.ok { background: var(--ok-bg); color: var(--ok); }
+  .ct-judge.warn { background: var(--warn-bg); color: var(--warn); }
+  .ct-judge.bad { background: var(--bad-bg); color: var(--bad); }
+  .ct-judge.neu { background: var(--line-2); color: var(--muted); }
+  .ct-del { margin-left: auto; min-height: 36px; padding: 4px 10px; font-size: 12.5px; }
+  .ct-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .ct-total { background: var(--line-2); border-radius: 12px; padding: 8px 10px; text-align: center; }
+  .ct-total span { display: block; font-size: 11.5px; color: var(--muted); }
+  .ct-total b { font-size: 14.5px; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .ct-total.diff-bad b { color: var(--bad); }
+  .claim-warn { margin-top: 8px; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; background: var(--line-2); color: var(--muted); }
+  .claim-warn.bad { background: var(--bad-bg); color: var(--bad); }
+  .claim-warn.ok { background: var(--ok-bg); color: var(--ok); }
+
+  /* ---------- 면책 · 푸터 ---------- */
+  .disclaimer { background: #F1F5F9; border: 1px solid var(--line); box-shadow: none; font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 6px; }
+  .disclaimer b { color: var(--navy); }
+  .site-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px 0; font-size: 12.5px; color: var(--faint); flex-wrap: wrap; }
+  .site-foot a { color: var(--muted); text-decoration: underline; font-weight: 600; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 80;
+    max-width: calc(100vw - 40px); padding: 10px 16px; border-radius: 14px; background: var(--navy); color: #fff;
+    font-size: 14px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none;
+    transform: translate(-50%, 12px); transition: transform 160ms ease-out, opacity 160ms ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 인쇄 ---------- */
+  .print-area { display: none; }
+  @media print {
+    body { background: #fff; }
+    body > *:not(.print-area) { display: none !important; }
+    .print-area { display: block !important; padding: 24px; color: #000; font-size: 13px; line-height: 1.6; }
+    .print-area h1 { font-size: 22px; color: #000; margin: 0 0 4px; }
+    .print-area h2 { font-size: 15px; margin: 18px 0 6px; }
+    .print-area table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .print-area th, .print-area td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+    .print-area th { width: 120px; background: #f2f2f2; }
+    .print-area .pr-sig { margin-top: 8px; }
+    .print-area .pr-sig img { max-width: 280px; max-height: 120px; border: 1px solid #999; }
+    .print-area .pr-foot { margin-top: 18px; font-size: 11px; color: #444; }
+  }
+
+  @media (min-width: 720px) {
+    .wrap { padding: 18px 16px 36px; }
+    h1 { font-size: 21px; }
+    .sub { font-size: 13.5px; }
+    .tabs button { font-size: 15px; padding: 11px 8px; }
+    .grid2 { grid-template-columns: repeat(3, 1fr); }
+    .grid2 .field.span2 { grid-column: auto; }
+    .ct-row { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; }
+    .ct-row .ct-name { grid-column: 1 / 2; }
+    .ct-foot { grid-column: 1 / -1; }
+    .steps li { font-size: 13px; }
+    #sigCanvas { height: 190px; }
+  }
+  @media (max-width: 380px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .steps li { font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="g-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V6l8-3z"/><path d="M8.5 11.8l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="g-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></symbol>
+  <symbol id="g-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+  <symbol id="g-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="g-sign" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="g-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="g-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v6H7z"/></symbol>
+  <symbol id="g-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.35-5.65"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="g-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></symbol>
+  <symbol id="g-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></symbol>
+</svg>
+
+<div class="kakao-banner" id="kakaoBanner" hidden>
+  <p>카카오톡 안에서는 음성 인식·파일 저장이 막힐 수 있어요. 기본 브라우저(크롬·삼성 인터넷)로 여세요.</p>
+  <a class="btn primary sm" id="kakaoOpen" href="#">브라우저로 열기</a>
+  <button type="button" class="icon-btn" id="kakaoClose" aria-label="안내 닫기"><svg class="glyph" aria-hidden="true"><use href="#g-x"></use></svg></button>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#g-shield"></use></svg></span>
+      <div class="brand-txt">
+        <h1>보상체크 <span class="sep">·</span> 내 보험 청구 도우미</h1>
+        <p class="sub">말로 물어보고, 1회 위임으로 확인하고, 내 약관 기준으로 정확히</p>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="보상체크 메뉴">
+    <button type="button" role="tab" id="tabBtn-ask" data-tab="ask" aria-selected="true" aria-controls="panel-ask">🎤 마이크 문의</button>
+    <button type="button" role="tab" id="tabBtn-poa" data-tab="poa" aria-selected="false" aria-controls="panel-poa">✍️ 1회 위임장</button>
+    <button type="button" role="tab" id="tabBtn-monitor" data-tab="monitor" aria-selected="false" aria-controls="panel-monitor">📊 청구 모니터</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 탭 1 : 마이크 음성 문의 ============ -->
+  <section class="panel" id="panel-ask" role="tabpanel" aria-labelledby="tabBtn-ask">
+    <div class="card">
+      <h2 class="card-title">무엇이 궁금하세요? 말하거나 입력해 주세요</h2>
+      <div class="mic-row">
+        <button type="button" class="mic-btn" id="micBtn" aria-pressed="false" aria-label="음성으로 질문하기">
+          <svg class="glyph" aria-hidden="true"><use href="#g-mic"></use></svg>
+        </button>
+        <div class="mic-info">
+          <div class="mic-status" id="micStatus" role="status" aria-live="polite">버튼을 누르고 말씀하세요</div>
+          <div class="mic-hint">예: “도수치료 청구돼요?” · 한국어(ko-KR) 음성 인식</div>
+        </div>
+      </div>
+      <div class="voice-note" id="voiceNote" hidden aria-live="polite">
+        <div class="vn-row">
+          <div class="vn-title"><svg class="glyph" aria-hidden="true"><use href="#g-mic"></use></svg><span id="voiceNoteTitle">음성 안내</span></div>
+          <button type="button" class="icon-btn" id="voiceNoteClose" aria-label="음성 안내 닫기"><svg class="glyph" aria-hidden="true"><use href="#g-x"></use></svg></button>
+        </div>
+        <p class="vn-body" id="voiceNoteBody"></p>
+      </div>
+
+      <form id="askForm" novalidate>
+        <div class="field">
+          <label class="field-label" for="askInput">질문 내용</label>
+          <div class="ask-row">
+            <input id="askInput" type="text" maxlength="120" placeholder="예: 도수치료 청구돼요?" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="btn primary" id="askSubmitBtn"><svg class="glyph" aria-hidden="true"><use href="#g-search"></use></svg>확인</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="askIdent">개인별 맞춤 검색 <span class="opt">(선택 · 접수코드 또는 성명)</span></label>
+          <input id="askIdent" type="text" maxlength="40" placeholder="예: INS-20261230-0001 또는 홍길동" autocomplete="off">
+          <p class="hint">접수코드·성명을 넣으면 그 가입자의 약관과 대조합니다. 비워 두면 등록된 전체 약관(예시 샘플 포함) 기준으로 안내합니다.</p>
+        </div>
+      </form>
+
+      <div class="chips" id="quickChips" role="group" aria-label="빠른 질문"></div>
+    </div>
+
+    <div class="card empty-card" id="askEmpty">
+      <p>질문을 입력하거나 위의 빠른 질문 칩을 눌러 보세요.<br>청구 가능 여부 · 근거 약관 문구 · 필요 서류 · 지급액 대조 팁을 바로 보여 드립니다.</p>
+    </div>
+    <div id="askResult" class="stack" hidden></div>
+  </section>
+
+  <!-- ============ 탭 2 : 1회 위임장 ============ -->
+  <section class="panel stack" id="panel-poa" role="tabpanel" aria-labelledby="tabBtn-poa" hidden>
+    <div class="card notice-card">
+      <div class="notice-head">
+        <span class="badge one">1회 한정</span>
+        <h2>보험청구확인 위임장 (1회에 한함)</h2>
+      </div>
+      <ul class="notice-list">
+        <li><b>목적</b> 가입 보험 청구 가능 여부 및 지급 내역 1회 확인</li>
+        <li><b>유효기간</b> 1회 확인 완료 시 또는 작성 후 14일 중 먼저 도래하는 시점에 자동 만료</li>
+        <li><b>주민등록번호 뒷자리 입력 금지</b> 생년월일 앞 6자리까지만 입력합니다</li>
+        <li><b>언제든 철회</b> 접수코드로 청구 모니터에서 즉시 철회할 수 있습니다</li>
+      </ul>
+    </div>
+
+    <form class="card" id="poaForm" novalidate>
+      <h3 class="card-title">위임인 정보</h3>
+      <div class="grid2">
+        <div class="field">
+          <label class="field-label" for="poaName">위임인 성명</label>
+          <input id="poaName" type="text" maxlength="30" placeholder="예: 홍길동" autocomplete="name">
+        </div>
+        <div class="field">
+          <label class="field-label" for="poaBirth">생년월일 앞 6자리 <span class="red">뒷자리 금지</span></label>
+          <input id="poaBirth" type="text" inputmode="numeric" maxlength="6" placeholder="예: 196505" autocomplete="off">
+          <p class="hint" id="birthHint">숫자 6자리만 입력하세요. 주민등록번호 뒷자리는 절대 입력하지 마세요.</p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="poaPhone">연락처</label>
+          <input id="poaPhone" type="tel" inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="insurerLabel">가입 보험사 <span class="opt">(복수 선택 가능)</span></span>
+        <div class="chips" id="insurerChips" role="group" aria-labelledby="insurerLabel"></div>
+      </div>
+
+      <fieldset class="field">
+        <legend>확인 요청 사유</legend>
+        <label class="radio-row"><input type="radio" name="poaReason" value="청구 가능 문의" checked><span>청구 가능 문의</span></label>
+        <label class="radio-row"><input type="radio" name="poaReason" value="지급액 누락·과소 확인"><span>지급액 누락·과소 확인</span></label>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>동의 사항 <span class="red">(3가지 모두 필수)</span></legend>
+        <label class="check-row"><input type="checkbox" id="consent1"><span>본인은 위임인 본인임을 확인하며, 위 내용이 사실과 다름이 없음을 확인합니다.</span></label>
+        <label class="check-row"><input type="checkbox" id="consent2"><span>본 위임장은 <b>1회에 한하여</b> ‘가입 보험 청구 가능 여부 및 지급 내역 확인’ 목적으로만 사용됨에 동의합니다.</span></label>
+        <label class="check-row"><input type="checkbox" id="consent3"><span>유효기간(1회 확인 완료 시 또는 작성일로부터 14일 중 먼저 도래하는 시점)과 언제든 철회할 수 있음을 이해합니다.</span></label>
+      </fieldset>
+
+      <div class="field">
+        <span class="field-label">전자 서명 <span class="red">(필수)</span></span>
+        <div class="sig-wrap">
+          <canvas id="sigCanvas" aria-label="전자 서명 입력란"></canvas>
+          <div class="sig-placeholder" id="sigPlaceholder">손가락 또는 마우스로 서명해 주세요</div>
+        </div>
+        <div class="sig-tools">
+          <span class="hint">서명은 이 위임장 확인용으로만 저장됩니다.</span>
+          <button type="button" class="btn sm" id="sigClearBtn"><svg class="glyph" aria-hidden="true"><use href="#g-refresh"></use></svg>지우기</button>
+        </div>
+      </div>
+
+      <div class="form-err" id="poaError" role="alert" hidden></div>
+      <button type="submit" class="btn primary block" id="poaSubmitBtn" style="margin-top:12px"><svg class="glyph" aria-hidden="true"><use href="#g-sign"></use></svg>위임장 접수하고 접수코드 받기</button>
+      <p class="hint center">접수하면 1회 한정 위임장이 등록되고, 유효기간 14일의 접수코드가 발급됩니다.</p>
+    </form>
+
+    <div class="card" id="poaResult" hidden>
+      <div class="done-head">
+        <span class="done-icon" aria-hidden="true">✓</span>
+        <div>
+          <h3>위임장이 접수되었습니다</h3>
+          <p class="hint">아래 접수코드로 청구가능 모니터에서 진행 상태를 확인하세요.</p>
+        </div>
+      </div>
+      <div class="code-box">
+        <span class="code-label">접수코드</span>
+        <strong id="poaCode">INS-00000000-0000</strong>
+        <button type="button" class="btn sm" id="poaCopyBtn">복사</button>
+      </div>
+      <dl class="sum-list" id="poaSummary"></dl>
+      <div class="row-btns" style="margin-top:12px">
+        <button type="button" class="btn primary" id="poaPngBtn"><svg class="glyph" aria-hidden="true"><use href="#g-download"></use></svg>PNG 이미지 저장</button>
+        <button type="button" class="btn" id="poaPrintBtn"><svg class="glyph" aria-hidden="true"><use href="#g-print"></use></svg>인쇄</button>
+      </div>
+      <button type="button" class="btn teal block" id="poaGoMonitorBtn" style="margin-top:8px">📊 청구가능 모니터에서 확인하기</button>
+      <button type="button" class="btn ghost block sm" id="poaNewBtn" style="margin-top:8px">새 위임장 작성</button>
+    </div>
+  </section>
+
+  <!-- ============ 탭 3 : 청구가능 모니터 ============ -->
+  <section class="panel stack" id="panel-monitor" role="tabpanel" aria-labelledby="tabBtn-monitor" hidden>
+    <div class="card">
+      <h2 class="card-title">접수코드로 진행 상태 확인</h2>
+      <form id="monForm" class="ask-row" novalidate>
+        <input id="monCode" type="text" maxlength="30" placeholder="INS-20261230-0001" autocomplete="off" spellcheck="false" aria-label="접수코드">
+        <button type="submit" class="btn primary" id="monLookupBtn"><svg class="glyph" aria-hidden="true"><use href="#g-search"></use></svg>조회</button>
+      </form>
+      <button type="button" class="chip" id="monLastChip" hidden></button>
+      <p class="hint">접수코드는 위임장 작성 완료 시 발급됩니다. 위임장은 <b>1회 확인 완료</b> 또는 <b>작성 후 14일</b>이 지나면 자동 만료됩니다.</p>
+      <div class="form-err" id="monError" role="alert" hidden></div>
+    </div>
+    <div id="monResult" class="stack" hidden></div>
+  </section>
+
+  <div class="card disclaimer" id="disclaimer">
+    <b>면책 안내</b> · 본 서비스는 약관 정보 기반의 청구 가능 항목·필요 서류·지급 내역 대조 보조 도구입니다. 실제 보험금 지급·면책의 최종 판단 및 분쟁 대리는 해당 보험사·공인 손해사정사·변호사 등 법적 권한을 가진 주체를 통해 진행하세요.
+  </div>
+
+  <footer class="site-foot">
+    <span>보상체크 · 내 보험 청구 도우미</span>
+    <a href="admin.html" id="adminLink">관리자 페이지</a>
+  </footer>
+</main>
+
+<div class="print-area" id="printArea" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------
+  //  상수 · 저장 키
+  // ------------------------------------------------------------
+  var KEYS = {
+    settings: "ins_db_settings",
+    policies: "ins_db_policies",
+    cases: "ins_db_cases",
+    claim: "ins_claim_table",
+    last: "ins_last_code"
+  };
+  var INSURERS = ["삼성화재", "현대해상", "DB손해보험", "KB손해보험", "메리츠화재", "한화손해보험", "흥국화재", "롯데손해보험", "NH농협손해보험", "교보생명", "삼성생명", "한화생명", "NH농협생명", "미래에셋생명", "신한라이프", "ABL생명", "우체국보험", "기타"];
+  var POA_DAYS = 14;
+  var STEP_LABELS = ["접수됨", "약관 매칭 중", "추가 서류 필요", "1회 확인 완료(위임장 자동 만료)"];
+  var CONSUMER_STATUS = {
+    "접수": { label: "접수됨", step: 0, cls: "stat-badge" },
+    "약관 분석 중": { label: "약관 매칭 중", step: 1, cls: "stat-badge" },
+    "추가서류 요청": { label: "추가 서류 필요", step: 2, cls: "stat-badge warn" },
+    "1회 확인 완료": { label: "1회 확인 완료 · 위임장 자동 만료", step: 3, cls: "stat-badge ok" }
+  };
+  var VERDICTS = {
+    high: { label: "가능 높음", cls: "v-high" },
+    conditional: { label: "조건부", cls: "v-cond" },
+    check: { label: "확인 필요", cls: "v-check" },
+    exclusion: { label: "면책 주의", cls: "v-excl" }
+  };
+  var EVI_TAG = {
+    coverage: { label: "보상 문구", cls: "cov" },
+    conditional: { label: "조건·한도", cls: "cond" },
+    mixed: { label: "조건부", cls: "cond" },
+    exclusion: { label: "면책·제외", cls: "excl" },
+    mention: { label: "언급", cls: "neu" }
+  };
+
+  var DEFAULT_DOCS = ["진료비 영수증·세부내역서", "진단서 또는 진료기록지", "보험사 청구서(양식)"];
+  var DEFAULT_TIPS = "영수증의 급여·비급여 항목과 보험사 지급 내역서의 자기부담률을 나란히 놓고 대조해 보세요.";
+  var DEFAULT_CAUTION = "약관의 면책 조항·한도·자기부담률을 확인하고, 최종 지급 여부는 해당 보험사에 문의하세요.";
+
+  // 빠른 질문별 항목 사전(약관 문구와 대조할 검색어 포함)
+  var TOPIC_RULES = [
+    {
+      id: "physical", label: "도수치료·체외충격파",
+      terms: ["도수치료", "체외충격파", "충격파", "도수", "재활치료"],
+      search: ["도수치료", "체외충격파", "증식치료"],
+      docs: ["진료비 영수증·세부내역서", "의사 진단서 또는 소견서(치료 필요성)", "진료기록지", "치료 계획서(횟수·기간)"],
+      tips: "비급여 특약의 연간 한도와 자기부담률을 확인하고, 같은 날 여러 항목이 합산 청구됐는지 세부내역서로 대조하세요.",
+      caution: "미용·건강증진 목적, 산업재해·자동차보험 중복, 한도 초과분은 보상되지 않을 수 있습니다."
+    },
+    {
+      id: "polyp", label: "내시경 용종(폴립) 제거",
+      terms: ["용종", "폴립", "내시경", "대장내시경", "위내시경"],
+      search: ["용종", "폴립", "내시경"],
+      docs: ["진료비 영수증·세부내역서", "수술(시술) 확인서 또는 진단서", "병리 검사 결과지(필요 시)", "진료기록지"],
+      tips: "용종 제거를 검사 당일 시행했다면 검사비가 아니라 수술비로 청구될 수 있습니다. 약관의 ‘수술 분류표’에 용종제거술이 포함됐는지 확인하세요.",
+      caution: "용종이 없는 단순 검진 목적 내시경은 수술비에서 제외되는 경우가 많습니다."
+    },
+    {
+      id: "er", label: "응급실 진료",
+      terms: ["응급실", "응급", "응급진료"],
+      search: ["응급실", "응급"],
+      docs: ["응급실 진료비 영수증·세부내역서", "응급실 진료기록지", "응급실 내원 확인서(야간·공휴일 진료 시)"],
+      tips: "야간(21시~익일 7시)·공휴일 응급실 이용은 별도 특약으로 청구될 수 있으니 진료 시각이 찍힌 영수증을 챙기세요.",
+      caution: "경증 환자는 응급의료관리료가 부과될 수 있고, 자기부담률이 다를 수 있습니다."
+    },
+    {
+      id: "cataract", label: "백내장 수술",
+      terms: ["백내장", "인공수정체", "수정체"],
+      search: ["백내장"],
+      docs: ["진료비 영수증·세부내역서", "수술 확인서·진단서", "인공수정체 종류가 표시된 내역서", "진료기록지"],
+      tips: "비급여 다초점·난시교정 인공수정체는 약관 한도 내에서만 보상되는 경우가 있으니 수술 전 한도와 자기부담률을 확인하세요.",
+      caution: "시력교정 목적(라식·라섹 등)은 면책인 경우가 많습니다."
+    },
+    {
+      id: "admit", label: "입원일당·입원",
+      terms: ["입원일당", "입원비", "입원"],
+      search: ["입원일당", "입원"],
+      docs: ["입원 확인서 또는 진단서", "입·퇴원 확인서", "진료비 영수증·세부내역서"],
+      tips: "입원일수는 퇴원일을 포함하지 않는 경우가 많으니 약관의 ‘입원 1일(24시간)’ 정의를 확인하세요.",
+      caution: "한방·요양병원 입원은 한도·면책 제한이 있을 수 있습니다."
+    },
+    {
+      id: "surgery", label: "수술비",
+      terms: ["수술비", "수술", "시술"],
+      search: ["수술"],
+      docs: ["수술 확인서·진단서", "수술비 영수증·세부내역서", "진료기록지"],
+      tips: "질병 수술과 상해 수술은 특약이 다릅니다. 수술 항목이 약관의 ‘수술 분류표’에 있는지 확인하고, 청구는 진료일부터 3년 이내에 하세요.",
+      caution: "약관상 ‘수술’로 인정하지 않는 시술은 제외될 수 있습니다."
+    },
+    {
+      id: "imaging", label: "MRI·CT·영상검사",
+      terms: ["MRI", "CT", "엠알이", "초음파", "영상검사"],
+      search: ["MRI", "CT", "영상검사"],
+      docs: ["영상검사 결과지·판독문", "진료비 영수증·세부내역서", "의사 진단서(질병명 포함)"],
+      tips: "질병을 확인하기 위한 검사는 실손 급여·비급여로 청구할 수 있지만, 건강검진 목적은 제외됩니다.",
+      caution: "건강검진·예방 목적의 MRI·CT는 면책입니다."
+    },
+    {
+      id: "oriental", label: "한방·한의원 치료",
+      terms: ["한방", "한의원", "첩약", "추나", "약침"],
+      search: ["한방", "한의원", "추나", "약침", "첩약"],
+      docs: ["한방 진료비 영수증·세부내역서", "한의사 진단서·소견서", "처방전"],
+      tips: "첩약·약침·추나는 비급여 특약으로 한도 내 보상되는 경우가 있고, 한의원은 자기부담률이 다를 수 있습니다.",
+      caution: "일부 상품은 한방 치료를 면책하거나 한도를 낮게 둡니다."
+    },
+    {
+      id: "dental", label: "치과·임플란트",
+      terms: ["치과", "임플란트", "크라운", "교정", "충치"],
+      search: ["치과", "임플란트", "크라운"],
+      docs: ["치과 진료비 영수증·세부내역서", "치과 치료 확인서·진단서"],
+      tips: "치아 보장은 상해(사고)와 질병 특약이 따로 있고, 임플란트·크라운은 한도가 정해져 있는 경우가 많습니다.",
+      caution: "미용·교정 목적, 심미 목적 크라운은 면책일 수 있습니다."
+    },
+    {
+      id: "pharmacy", label: "처방약·약제비",
+      terms: ["약제비", "처방전", "약값", "약국", "처방약"],
+      search: ["약제비", "처방"],
+      docs: ["약제비 영수증·조제 내역서", "처방전 사본"],
+      tips: "원외 처방 약제비는 실손에서 보상될 수 있으니 처방조제 내역서의 항목을 대조하세요.",
+      caution: "건강기능식품·비처방 의약품·미용 목적은 제외됩니다."
+    },
+    {
+      id: "checkup", label: "건강검진",
+      terms: ["건강검진", "검진"],
+      search: ["건강검진", "검진"],
+      docs: ["검진 결과지·영수증"],
+      tips: "질병을 확인하는 과정에서 검진 당일 함께 시행된 검사라면 실손 청구가 가능한 경우가 있습니다.",
+      caution: "건강검진 목적의 검사는 원칙적으로 면책입니다."
+    },
+    {
+      id: "underpaid", label: "지급액 누락·과소 확인",
+      terms: ["적게", "누락", "과소", "덜 받", "덜 들어", "차액", "지급액", "안 들어"],
+      search: ["청구", "지급"],
+      docs: ["보험금 지급 내역서(지급 결정 통지서)", "진료비 영수증·세부내역서 전체(급여/비급여 구분)", "청구서 사본 또는 청구 내역", "통장 입금 내역(지급일·금액 확인)"],
+      tips: "영수증의 급여·비급여 항목별로 지급 내역서를 대조해 자기부담률(예: 20~30%) 적용 후 금액이 맞는지 확인하세요. 차액이 있으면 보험사에 지급 사유를 서면으로 요청하세요.",
+      caution: "한도 초과·중복 보험·자기부담금 차감은 정상 차액일 수 있으니 지급 내역서의 공제 항목을 먼저 확인하세요."
+    }
+  ];
+
+  var NEG_RE = /(지급하지\s*아니|보상하지\s*아니|보장하지\s*아니|하지\s*아니|면책|제외|않습니다|않는다|않음|불가|불능)/;
+  var POS_RE = /(보상합니다|보상하며|보상한다|지급합니다|지급하며|지급한다|보장합니다|보장하며|포함되|포함하고|포함한|인정합니다|인정되|인정한)/;
+  var COND_RE = /(경우|한도|다만|단,|단\s|처방|필요한|의사의|이내|초과|조건|에 한하)/;
+
+  // ------------------------------------------------------------
+  //  유틸
+  // ------------------------------------------------------------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtWon(n) {
+    var v = Math.round(Number(n) || 0);
+    return v.toLocaleString("ko-KR") + "원";
+  }
+  function fmtDateTime(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function fmtDate(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function addDays(date, days) { return new Date(date.getTime() + days * 24 * 60 * 60 * 1000); }
+  function digitsOnly(s) { return String(s == null ? "" : s).replace(/\D/g, ""); }
+  function formatPhone(d) {
+    var x = digitsOnly(d);
+    if (x.length === 11) return x.slice(0, 3) + "-" + x.slice(3, 7) + "-" + x.slice(7);
+    if (x.length === 10) return x.slice(0, 3) + "-" + x.slice(3, 6) + "-" + x.slice(6);
+    return x;
+  }
+  function maskName(n) {
+    var s = String(n || "");
+    if (s.length <= 1) return s;
+    if (s.length === 2) return s[0] + "*";
+    return s[0] + "*".repeat(s.length - 2) + s[s.length - 1];
+  }
+  function truncate(s, n) { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function loadLS(key, fallback) {
+    try { var raw = localStorage.getItem(key); if (!raw) return fallback; return JSON.parse(raw); } catch (e) { return fallback; }
+  }
+  function saveLS(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+  function normalize(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function compact(s) { return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, ""); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+  function copyText(txt, okMsg) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        toast(okMsg);
+      } catch (e) { toast("복사하지 못했습니다. 길게 눌러 직접 복사해 주세요."); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  // ------------------------------------------------------------
+  //  API · DB 설정
+  // ------------------------------------------------------------
+  function fetchJson(url, opts, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 15000) : null;
+      var o = {};
+      if (opts) { for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k]; }
+      if (ctrl) o.signal = ctrl.signal;
+      fetch(url, o).then(function (res) { return res.text(); }).then(function (text) {
+        if (timer) clearTimeout(timer);
+        var data;
+        try { data = JSON.parse(text); } catch (e) { reject(new Error("응답을 해석할 수 없습니다.")); return; }
+        resolve(data);
+      }).catch(function (err) {
+        if (timer) clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+  function getApiUrl() {
+    var qp = null;
+    try { qp = new URLSearchParams(location.search).get("db"); } catch (e) {}
+    if (qp) {
+      try {
+        var s0 = loadLS(KEYS.settings, {});
+        s0.apiUrl = qp;
+        saveLS(KEYS.settings, s0);
+      } catch (e) {}
+      return String(qp).trim();
+    }
+    var s = loadLS(KEYS.settings, {});
+    if (s && s.apiUrl) return String(s.apiUrl).trim();
+    if (window.INS_DB_CONFIG && window.INS_DB_CONFIG.apiUrl) return String(window.INS_DB_CONFIG.apiUrl).trim();
+    return "";
+  }
+  function apiGet(params) {
+    var url = getApiUrl();
+    var qs = Object.keys(params || {}).map(function (k) {
+      return encodeURIComponent(k) + "=" + encodeURIComponent(params[k] == null ? "" : params[k]);
+    }).join("&");
+    return fetchJson(url + "?" + qs, { method: "GET", cache: "no-store", redirect: "follow" }, 15000);
+  }
+  function apiPost(payload) {
+    var url = getApiUrl();
+    return fetchJson(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    }, 20000);
+  }
+
+  function normalizePolicy(p) {
+    p = p || {};
+    return {
+      id: String(p.id == null ? "" : p.id),
+      identifier: String(p.identifier == null ? "" : p.identifier),
+      insurer: String(p.insurer == null ? "" : p.insurer),
+      product: String(p.product == null ? "" : p.product),
+      year: String(p.year == null ? "" : p.year),
+      file_name: String(p.file_name == null ? "" : p.file_name),
+      file_type: String(p.file_type == null ? "" : p.file_type),
+      file_meta: String(p.file_meta == null ? "" : p.file_meta),
+      clause_text: String(p.clause_text == null ? "" : p.clause_text),
+      keywords: String(p.keywords == null ? "" : p.keywords),
+      is_sample: (p.is_sample === true || p.is_sample === "Y" || p.is_sample === "y" || p.is_sample === "true"),
+      updated_at: String(p.updated_at == null ? "" : p.updated_at)
+    };
+  }
+  function kwList(p) {
+    return String(p.keywords || "").split(/[,\n]/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
+  }
+  function ensureLocalSeed() {
+    if (getApiUrl()) return;
+    var existing = loadLS(KEYS.policies, null);
+    if (existing && existing.length) { try { localStorage.setItem("ins_seed_done", "1"); } catch (e) {} return; }
+    try { if (localStorage.getItem("ins_seed_done") === "1") return; } catch (e0) {}
+    var samples = (window.INS_SAMPLE_POLICIES || []).map(function (p) {
+      var o = normalizePolicy(p);
+      o.updated_at = new Date().toISOString();
+      return o;
+    });
+    saveLS(KEYS.policies, samples);
+    try { localStorage.setItem("ins_seed_done", "1"); } catch (e1) {}
+  }
+  function splitTokens(s) {
+    return String(s == null ? "" : s).split(/[,\n]/).map(function (t) { return t.trim(); }).filter(function (t) { return t !== ""; });
+  }
+  function identMatch(a, b) {
+    var x = compact(a), y = compact(b);
+    if (!x || !y) return false;
+    return x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+  }
+  function pickPolicies(all, identRaw) {
+    var tokens = splitTokens(identRaw);
+    var general = all.filter(function (p) { return !p.identifier; });
+    if (!tokens.length) return { list: general.slice(), specific: 0 };
+    var specific = all.filter(function (p) {
+      return p.identifier && tokens.some(function (t) { return identMatch(p.identifier, t); });
+    });
+    if (specific.length) return { list: specific.concat(general), specific: specific.length };
+    return { list: general.slice(), specific: 0 };
+  }
+  function getPoliciesFor(identRaw) {
+    var api = getApiUrl();
+    if (api) {
+      return apiGet({ action: "policies", identifier: identRaw || "" }).then(function (data) {
+        if (!data || !data.ok) throw new Error((data && data.error) || "약관을 불러오지 못했습니다.");
+        var list = (data.policies || []).map(normalizePolicy);
+        var tokens = splitTokens(identRaw);
+        var specific = list.filter(function (p) {
+          return p.identifier && tokens.some(function (t) { return identMatch(p.identifier, t); });
+        }).length;
+        return { list: list, specific: specific };
+      });
+    }
+    ensureLocalSeed();
+    var all = loadLS(KEYS.policies, []).map(normalizePolicy);
+    return Promise.resolve(pickPolicies(all, identRaw));
+  }
+
+  // ------------------------------------------------------------
+  //  약관 문장 분석 (규칙 기반)
+  // ------------------------------------------------------------
+  function splitSentences(text) {
+    var lines = String(text || "").replace(/\r/g, "").split(/\n+/);
+    var out = [];
+    lines.forEach(function (line) {
+      var parts = line.replace(/([.!?])\s+(?![①-⑳])/g, "$1\u0001").split("\u0001");
+      parts.forEach(function (x) { x = x.trim(); if (x) out.push(x); });
+    });
+    return out;
+  }
+  function detectTopic(q) {
+    var cq = compact(q);
+    for (var i = 0; i < TOPIC_RULES.length; i++) {
+      var r = TOPIC_RULES[i];
+      for (var j = 0; j < r.terms.length; j++) {
+        if (cq.indexOf(compact(r.terms[j])) >= 0) return r;
+      }
+    }
+    return null;
+  }
+  function extractTokens(q) {
+    var stop = ["청구", "청구돼요", "돼요", "되나요", "가능", "가능한가요", "한가요", "얼마나", "나와요", "뭐", "인가요", "어떻게", "궁금", "있나요", "있어요", "할수", "있나", "수있나요", "실손", "보험", "보험금", "치료", "받았는데", "갔는데", "했는데", "요"];
+    var tokens = String(q || "").split(/[\s,?？.!·/()]+/).map(function (t) { return t.trim(); }).filter(function (t) {
+      return t.length >= 2 && stop.indexOf(t) < 0;
+    });
+    var out = [];
+    tokens.forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); });
+    return out.slice(0, 4);
+  }
+  function analyzePolicy(policy, terms) {
+    var sentences = splitSentences(policy.clause_text);
+    var tl = (terms || []).map(function (t) { return String(t || "").toLowerCase(); }).filter(Boolean);
+    var evidence = { coverage: [], conditional: [], mixed: [], exclusion: [], mention: [] };
+    var seen = {};
+    sentences.forEach(function (s) {
+      if (!tl.length) return;
+      var low = s.toLowerCase();
+      var hit = false;
+      for (var i = 0; i < tl.length; i++) if (low.indexOf(tl[i]) >= 0) { hit = true; break; }
+      if (!hit || seen[s]) return;
+      seen[s] = true;
+      var neg = NEG_RE.test(s);
+      var cleaned = s.replace(/[가-힣]*하지\s*아니[가-힣]*/g, " ");
+      var pos = POS_RE.test(cleaned);
+      var cond = COND_RE.test(s);
+      var kind = (neg && pos) ? "mixed" : (neg ? "exclusion" : (pos ? (cond ? "conditional" : "coverage") : "mention"));
+      evidence[kind].push(s);
+    });
+    var kws = kwList(policy);
+    var kwHit = kws.some(function (k) {
+      var ck = compact(k);
+      return tl.some(function (t) { return t.indexOf(ck) >= 0 || ck.indexOf(t) >= 0; });
+    });
+    var v;
+    if (evidence.mixed.length || evidence.conditional.length) v = "conditional";
+    else if (evidence.coverage.length && evidence.exclusion.length) v = "conditional";
+    else if (evidence.coverage.length) v = "high";
+    else if (evidence.exclusion.length) v = "exclusion";
+    else v = "check";
+    return { verdict: v, evidence: evidence, kwHit: kwHit };
+  }
+  function combineVerdict(kinds) {
+    if (!kinds.length) return "check";
+    var hasHigh = kinds.indexOf("high") >= 0;
+    var hasCond = kinds.indexOf("conditional") >= 0;
+    var hasExcl = kinds.indexOf("exclusion") >= 0;
+    var allHighOrCheck = kinds.every(function (k) { return k === "high" || k === "check"; });
+    if (hasHigh && allHighOrCheck) return "high";
+    if (hasHigh || hasCond) return "conditional";
+    if (hasExcl) return "exclusion";
+    return "check";
+  }
+  function runAnalysis(query, identRaw, polRes) {
+    var q = normalize(query);
+    var topic = detectTopic(q);
+    var special = !!(topic && topic.id === "underpaid");
+    var terms = topic ? (topic.search || topic.terms).slice() : extractTokens(q);
+    var matched = [];
+    (polRes.list || []).forEach(function (p) {
+      var r = analyzePolicy(p, terms);
+      matched.push({ policy: p, verdict: r.verdict, evidence: r.evidence, kwHit: r.kwHit });
+    });
+    var overall = special ? "check" : combineVerdict(matched.map(function (m) { return m.verdict; }));
+    var docs = (topic ? topic.docs : DEFAULT_DOCS).slice();
+    return {
+      query: q,
+      ident: String(identRaw || "").trim(),
+      specific: polRes.specific || 0,
+      topic: topic,
+      special: special,
+      terms: terms,
+      matched: matched,
+      overall: overall,
+      docs: docs,
+      tips: topic ? topic.tips : DEFAULT_TIPS,
+      caution: topic ? topic.caution : DEFAULT_CAUTION
+    };
+  }
+
+  // ------------------------------------------------------------
+  //  탭
+  // ------------------------------------------------------------
+  var currentTab = "ask";
+  function switchTab(name) {
+    currentTab = name;
+    ["ask", "poa", "monitor"].forEach(function (t) {
+      var btn = $("tabBtn-" + t), panel = $("panel-" + t);
+      if (!btn || !panel) return;
+      var on = (t === name);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      panel.hidden = !on;
+    });
+    if (name === "poa") { if (!sigInited) setTimeout(initSigCanvas, 30); }
+    if (name === "monitor") refreshLastChip();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  // ------------------------------------------------------------
+  //  음성 인식 (Web Speech API · ko-KR)
+  // ------------------------------------------------------------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var rec = null, listening = false, finalText = "";
+  function isKakao() { return /KAKAOTALK/i.test(navigator.userAgent || ""); }
+  function showVoiceNote(title, body) {
+    $("voiceNoteTitle").textContent = title;
+    $("voiceNoteBody").textContent = body;
+    $("voiceNote").hidden = false;
+  }
+  function setMicUI(on) {
+    var btn = $("micBtn");
+    btn.classList.toggle("listening", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    $("micStatus").textContent = on ? "듣고 있습니다…" : "버튼을 누르고 말씀하세요";
+  }
+  function stopRec() {
+    if (rec) { try { rec.stop(); } catch (e) {} }
+  }
+  function startVoice() {
+    if (listening) { stopRec(); return; }
+    if (isKakao()) {
+      showVoiceNote("카카오톡 안에서는 음성 인식을 쓸 수 없어요", "위쪽 [브라우저로 열기]로 크롬·삼성 인터넷에서 열거나, 질문 칸에 직접 입력해 주세요. 휴대폰 키보드의 마이크 키로도 말해 넣을 수 있습니다.");
+      return;
+    }
+    if (!SR) {
+      showVoiceNote("이 브라우저는 음성 인식을 지원하지 않아요", "크롬·삼성 인터넷 등에서 사용할 수 있습니다. 질문 칸에 직접 입력하거나, 휴대폰 키보드의 마이크 키를 눌러 말해 넣어 주세요.");
+      return;
+    }
+    try {
+      rec = new SR();
+      rec.lang = "ko-KR";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      finalText = "";
+      $("voiceNote").hidden = true;
+      rec.onstart = function () {
+        listening = true;
+        setMicUI(true);
+      };
+      rec.onresult = function (ev) {
+        var interim = "", fin = "";
+        for (var i = ev.resultIndex || 0; i < ev.results.length; i++) {
+          var tr = ev.results[i][0] && ev.results[i][0].transcript ? ev.results[i][0].transcript : "";
+          if (ev.results[i].isFinal) fin += tr; else interim += tr;
+        }
+        $("micStatus").textContent = "듣고 있습니다… " + (fin || interim || "");
+        if (fin) finalText = (finalText + " " + fin).trim();
+      };
+      rec.onerror = function (ev) {
+        var code = (ev && ev.error) || "";
+        var msg;
+        if (code === "not-allowed" || code === "service-not-allowed") msg = "마이크 권한이 거부되었습니다. 브라우저 주소창의 마이크 권한을 허용으로 바꾼 뒤 다시 눌러 주세요. 또는 질문 칸에 직접 입력해 주세요.";
+        else if (code === "no-speech") msg = "말씀이 들리지 않았습니다. 버튼을 다시 누르고 말씀해 주세요. 또는 질문 칸에 직접 입력해 주세요.";
+        else if (code === "audio-capture") msg = "마이크를 찾을 수 없습니다. 마이크가 연결되어 있는지 확인하거나 질문 칸에 직접 입력해 주세요.";
+        else if (code === "network") msg = "음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인하거나 질문 칸에 직접 입력해 주세요.";
+        else if (code === "aborted") msg = null;
+        else msg = "음성 인식 중 문제가 생겼습니다. 질문 칸에 직접 입력해 주세요. (" + code + ")";
+        if (msg) showVoiceNote("음성 인식을 사용할 수 없어요", msg);
+      };
+      rec.onend = function () {
+        listening = false;
+        setMicUI(false);
+        var t = finalText.trim();
+        if (t) {
+          $("askInput").value = t;
+          doAsk(t);
+        }
+      };
+      rec.start();
+    } catch (e) {
+      listening = false;
+      setMicUI(false);
+      showVoiceNote("음성 인식을 시작하지 못했어요", "질문 칸에 직접 입력하시거나, 휴대폰 키보드의 마이크 키로 말해 넣어 주세요.");
+    }
+  }
+
+  // ------------------------------------------------------------
+  //  탭 1 : 질문 · 결과
+  // ------------------------------------------------------------
+  var QUICK = ["도수치료 청구돼요?", "내시경 용종 제거 수술비?", "응급실 갔는데 실손?", "지급액이 적게 들어왔어요", "백내장 수술비 청구?", "입원일당 얼마나 나와요?"];
+  var lastAskResult = null;
+
+  function renderQuickChips() {
+    $("quickChips").innerHTML = QUICK.map(function (q) {
+      return '<button type="button" class="chip" data-q="' + esc(q) + '">' + esc(q) + "</button>";
+    }).join("");
+  }
+
+  function doAsk(q, identRaw) {
+    var query = normalize(q != null ? q : $("askInput").value);
+    var ident = normalize(identRaw != null ? identRaw : $("askIdent").value);
+    if (!query) { toast("질문을 입력하거나 말씀해 주세요."); try { $("askInput").focus(); } catch (e) {} return Promise.resolve(); }
+    $("askInput").value = query;
+    var btn = $("askSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "확인 중…";
+    return getPoliciesFor(ident).then(function (polRes) {
+      var res = runAnalysis(query, ident, polRes);
+      lastAskResult = res;
+      renderAskResult(res);
+    }).catch(function (err) {
+      toast("약관을 불러오지 못했습니다: " + (err && err.message ? err.message : "네트워크 확인"));
+    }).then(function () {
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#g-search"></use></svg>확인';
+    });
+  }
+
+  function renderPolicyResult(m, terms) {
+    var p = m.policy, v = VERDICTS[m.verdict] || VERDICTS.check;
+    var evItems = [];
+    ["coverage", "conditional", "mixed", "exclusion", "mention"].forEach(function (kind) {
+      (m.evidence[kind] || []).forEach(function (s) { evItems.push({ kind: kind, text: s }); });
+    });
+    var html = '<div class="pcard">';
+    html += '<div class="pcard-head"><div>';
+    html += '<div class="pcard-title">' + esc(p.insurer) + " · " + esc(p.product) + (p.year ? ' <span class="yr">(' + esc(p.year) + ")</span>" : "") + "</div>";
+    html += '<div class="pcard-meta">' + (p.is_sample ? '<span class="badge sample">예시 샘플 약관</span>' : "") + "<span>" + (p.identifier ? "식별자: " + esc(p.identifier) : "공통 약관") + "</span></div>";
+    html += '</div><span class="vbadge ' + v.cls + '">' + esc(v.label) + "</span></div>";
+    if (evItems.length) {
+      html += '<ul class="evi-list">';
+      evItems.slice(0, 5).forEach(function (it) {
+        var tag = EVI_TAG[it.kind];
+        html += '<li><span class="evi-tag ' + tag.cls + '">' + esc(tag.label) + '</span><span class="evi-txt">' + esc(truncate(it.text, 220)) + "</span></li>";
+      });
+      html += "</ul>";
+    } else {
+      html += '<p class="empty-line">이 약관 본문에서 ‘' + esc((terms || []).join(", ")) + "’ 문구를 찾지 못했습니다." + (m.kwHit ? " 키워드 태그에는 포함되어 있어 확인이 필요합니다." : "") + "</p>";
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function renderAskResult(res) {
+    var vb = res.special ? { label: "지급액 대조", cls: "v-check" } : (VERDICTS[res.overall] || VERDICTS.check);
+    var html = "";
+    html += '<div class="card res-head">';
+    html += '<div class="res-top"><span class="vbadge ' + vb.cls + '" id="askVerdict">' + esc(vb.label) + '</span><span class="res-q">“' + esc(res.query) + '”</span></div>';
+    html += '<p class="res-sub">' + (res.topic ? "인식된 항목: <b>" + esc(res.topic.label) + "</b>" : "검색어: <b>" + esc(res.terms.join(", ") || "없음") + "</b>") +
+      " · 매칭 약관 <b>" + res.matched.length + "건</b>" +
+      (res.ident && res.specific === 0 ? " · 입력한 식별자와 일치하는 약관이 없어 공통·예시 약관으로 안내합니다" : "") + "</p>";
+    if (res.special) {
+      html += '<div class="tip-card" style="border:0;border-radius:12px;background:var(--info-bg);padding:12px;margin-top:10px">' +
+        '<b style="color:var(--navy)">지급액 대조 순서</b>' +
+        '<ol style="margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.65">' +
+        "<li>보험사 <b>지급 내역서(지급 결정 통지서)</b>와 <b>진료비 영수증·세부내역서</b>를 나란히 놓습니다.</li>" +
+        "<li>급여·비급여 항목별로 자기부담률을 적용한 금액과 실제 지급액을 비교합니다.</li>" +
+        "<li>차액이 있으면 청구 모니터의 <b>지급액 대조표</b>에 입력해 누락 의심 항목을 확인하고, 보험사에 지급 사유를 서면으로 요청하세요.</li>" +
+        "</ol></div>";
+    }
+    html += "</div>";
+
+    html += '<div class="card"><h3 class="sec-title"><svg class="glyph" aria-hidden="true"><use href="#g-doc"></use></svg>근거 약관 문구</h3>';
+    if (!res.matched.length) {
+      html += '<p class="empty-line">등록된 약관이 없습니다. 관리자가 약관을 등록하면 여기에 근거 문구가 표시됩니다.</p>';
+    } else {
+      res.matched.forEach(function (m) { html += renderPolicyResult(m, res.terms); });
+    }
+    html += "</div>";
+
+    html += '<div class="card"><h3 class="sec-title">필요 서류 체크리스트</h3><ul class="checklist">' +
+      res.docs.map(function (d) { return '<li><label><input type="checkbox" class="doc-chk"><span>' + esc(d) + "</span></label></li>"; }).join("") +
+      "</ul></div>";
+
+    html += '<div class="card tip-card"><h3 class="sec-title">지급액 대조 팁</h3><p>' + esc(res.tips) + "</p></div>";
+    html += '<div class="card caution-card"><h3 class="sec-title">면책·주의사항</h3><p>' + esc(res.caution) + "</p></div>";
+
+    html += '<div class="row-btns">' +
+      '<button type="button" class="btn primary" id="toPoaFromAsk"><svg class="glyph" aria-hidden="true"><use href="#g-sign"></use></svg>이 내용으로 1회 위임장 작성</button>' +
+      '<button type="button" class="btn" id="toMonFromAsk">📊 청구 모니터에서 지급액 대조</button>' +
+      "</div>";
+    html += '<p class="tiny">※ 본 안내는 등록된 약관과 키워드 규칙을 바탕으로 한 참고 정보입니다. 실제 지급 여부·금액은 해당 보험사의 약관 심사로 결정됩니다.</p>';
+
+    var box = $("askResult");
+    box.innerHTML = html;
+    box.hidden = false;
+    $("askEmpty").hidden = true;
+  }
+
+  function prefillPoaFromResult() {
+    var res = lastAskResult;
+    var want = (res && res.special) ? "지급액 누락·과소 확인" : "청구 가능 문의";
+    var radios = document.querySelectorAll('input[name="poaReason"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === want);
+  }
+
+  // ------------------------------------------------------------
+  //  탭 2 : 1회 위임장
+  // ------------------------------------------------------------
+  var selInsurers = [];
+  var sigCanvas = null, sigCtx = null, sigDrawn = false, sigDown = false, sigLast = null, sigInited = false, sigDPR = 1;
+  var currentCase = null;
+
+  function renderInsurerChips() {
+    $("insurerChips").innerHTML = INSURERS.map(function (n) {
+      return '<button type="button" class="chip" data-ins="' + esc(n) + '" aria-pressed="false">' + esc(n) + "</button>";
+    }).join("");
+  }
+  function toggleInsurer(btn) {
+    var name = btn.getAttribute("data-ins");
+    var idx = selInsurers.indexOf(name);
+    if (idx >= 0) { selInsurers.splice(idx, 1); btn.setAttribute("aria-pressed", "false"); }
+    else { selInsurers.push(name); btn.setAttribute("aria-pressed", "true"); }
+  }
+
+  function updateSigPlaceholder() {
+    var ph = $("sigPlaceholder");
+    if (ph) ph.hidden = sigDrawn;
+  }
+  function initSigCanvas() {
+    if (sigInited) return;
+    sigCanvas = $("sigCanvas");
+    if (!sigCanvas) return;
+    var r = sigCanvas.getBoundingClientRect();
+    if (r.width < 10) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sigDPR = dpr;
+    sigCanvas.width = Math.round(r.width * dpr);
+    sigCanvas.height = Math.round(r.height * dpr);
+    sigCtx = sigCanvas.getContext("2d");
+    sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sigCtx.lineWidth = 2.6;
+    sigCtx.lineCap = "round";
+    sigCtx.lineJoin = "round";
+    sigCtx.strokeStyle = "#0F3D5E";
+    sigDrawn = false;
+    sigInited = true;
+    updateSigPlaceholder();
+  }
+  function sigPos(e) {
+    var r = sigCanvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function clearSig() {
+    if (!sigCtx || !sigCanvas) return;
+    sigCtx.save();
+    sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    sigCtx.restore();
+    sigDrawn = false;
+    updateSigPlaceholder();
+  }
+  function signatureDataUrl() {
+    if (!sigDrawn || !sigCanvas) return "";
+    try {
+      var url = sigCanvas.toDataURL("image/png");
+      if (url.length > 45000) {
+        // 너무 크면 절반 크기로 한 번 더 압축
+        var c2 = document.createElement("canvas");
+        c2.width = Math.round(sigCanvas.width / 2);
+        c2.height = Math.round(sigCanvas.height / 2);
+        var g2 = c2.getContext("2d");
+        g2.drawImage(sigCanvas, 0, 0, c2.width, c2.height);
+        url = c2.toDataURL("image/png");
+      }
+      return url.length > 45000 ? "" : url;
+    } catch (e) { return ""; }
+  }
+
+  function nextLocalCaseId(list) {
+    var now = new Date();
+    var stamp = "" + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate());
+    var prefix = "INS-" + stamp + "-";
+    var max = 0;
+    (list || []).forEach(function (c) {
+      var id = String((c && c.id) || "");
+      if (id.indexOf(prefix) === 0) {
+        var n = parseInt(id.slice(prefix.length), 10);
+        if (isFinite(n) && n > max) max = n;
+      }
+    });
+    return prefix + ("0000" + (max + 1)).slice(-4);
+  }
+
+  function createCase(payload) {
+    var api = getApiUrl();
+    if (api) {
+      return apiPost({
+        action: "case_create",
+        name: payload.name,
+        birth6: payload.birth6,
+        phone: payload.phone,
+        insurers: payload.insurers,
+        reason: payload.reason,
+        signature: payload.signature,
+        consents: payload.consents
+      }).then(function (data) {
+        if (!data || !data.ok) {
+          var code = data && data.error;
+          var msg = code === "signature_too_large" ? "서명 이미지가 너무 큽니다. [지우기]를 누르고 다시 서명해 주세요."
+            : code === "invalid_signature" ? "서명을 다시 입력해 주세요."
+            : code === "invalid_birth6" ? "생년월일 앞 6자리를 다시 확인해 주세요."
+            : code === "invalid_phone" ? "연락처를 다시 확인해 주세요."
+            : "접수하지 못했습니다. (" + (code || "오류") + ")";
+          throw new Error(msg);
+        }
+        return data.case;
+      });
+    }
+    var now = new Date();
+    var nowIso = now.toISOString();
+    var list = loadLS(KEYS.cases, []);
+    if (!Array.isArray(list)) list = [];
+    var c = {
+      id: nextLocalCaseId(list),
+      created_at: nowIso,
+      name: payload.name,
+      birth6: payload.birth6,
+      phone: payload.phone,
+      insurers: payload.insurers.slice(),
+      reason: payload.reason,
+      signature: payload.signature,
+      poa_status: "유효",
+      poa_expires_at: addDays(now, POA_DAYS).toISOString(),
+      poa_used_at: "",
+      status: "접수",
+      answer: {},
+      updated_at: nowIso
+    };
+    list.push(c);
+    saveLS(KEYS.cases, list);
+    return Promise.resolve(c);
+  }
+
+  function poaStatusInfo(c) {
+    var st = c.poa_status || "유효";
+    if (st === "유효" && c.poa_expires_at && new Date(c.poa_expires_at).getTime() < Date.now()) st = "기간만료";
+    return st;
+  }
+
+  function showPoaResult(c) {
+    currentCase = c;
+    $("poaForm").hidden = true;
+    $("poaResult").hidden = false;
+    $("poaCode").textContent = c.id;
+    var st = poaStatusInfo(c);
+    var rows = [
+      ["위임인", esc(c.name) + " (생년월일 앞 6자리: " + esc(c.birth6) + ")"],
+      ["연락처", esc(c.phone)],
+      ["가입 보험사", esc((c.insurers || []).join(", "))],
+      ["요청 사유", esc(c.reason)],
+      ["유효기간", esc(fmtDateTime(c.poa_expires_at)) + "까지 · 1회 확인 완료 시 즉시 자동 만료"],
+      ["위임장 상태", '<span class="stat-badge ' + (st === "유효" ? "ok" : "gray") + '">' + esc(st) + "</span>"]
+    ];
+    $("poaSummary").innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("");
+    try { localStorage.setItem(KEYS.last, c.id); } catch (e) {}
+    refreshLastChip();
+    try { $("poaResult").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+
+  function submitPoa(ev) {
+    if (ev) ev.preventDefault();
+    var errs = [];
+    var name = normalize($("poaName").value);
+    if (name.length < 2) errs.push("위임인 성명을 입력해 주세요.");
+    var b6 = digitsOnly($("poaBirth").value);
+    if (!/^\d{6}$/.test(b6)) errs.push("생년월일 앞 6자리(숫자)를 입력해 주세요. 주민등록번호 뒷자리는 입력하지 마세요.");
+    var ph = digitsOnly($("poaPhone").value);
+    if (ph.length < 9 || ph.length > 11) errs.push("연락처를 정확히 입력해 주세요 (예: 010-1234-5678).");
+    if (!selInsurers.length) errs.push("가입 보험사를 하나 이상 선택해 주세요.");
+    if (!($("consent1").checked && $("consent2").checked && $("consent3").checked)) errs.push("동의 사항 3가지를 모두 체크해 주세요.");
+    var sig = signatureDataUrl();
+    if (!sig) errs.push("전자 서명을 입력해 주세요. 손가락 또는 마우스로 서명란에 서명하세요.");
+    var errBox = $("poaError");
+    if (errs.length) {
+      errBox.innerHTML = "<b>입력 내용을 확인해 주세요</b><ul>" + errs.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      errBox.hidden = false;
+      try { errBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      return;
+    }
+    errBox.hidden = true;
+    var checkedReason = document.querySelector('input[name="poaReason"]:checked');
+    var payload = {
+      name: name,
+      birth6: b6,
+      phone: formatPhone(ph),
+      insurers: selInsurers.slice(),
+      reason: checkedReason ? checkedReason.value : "청구 가능 문의",
+      signature: sig,
+      consents: true
+    };
+    var btn = $("poaSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "접수 중…";
+    createCase(payload).then(function (c) {
+      showPoaResult(c);
+      toast("위임장이 접수되었습니다 · " + c.id);
+    }).catch(function (err) {
+      errBox.innerHTML = "<b>접수하지 못했습니다</b><ul><li>" + esc(err && err.message ? err.message : "잠시 후 다시 시도해 주세요.") + "</li></ul>";
+      errBox.hidden = false;
+    }).then(function () {
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#g-sign"></use></svg>위임장 접수하고 접수코드 받기';
+    });
+  }
+
+  function resetPoaForm() {
+    $("poaForm").reset();
+    selInsurers = [];
+    var chips = $("insurerChips").querySelectorAll("button[data-ins]");
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", "false");
+    clearSig();
+    $("poaError").hidden = true;
+    $("poaResult").hidden = true;
+    $("poaForm").hidden = false;
+    currentCase = null;
+    try { $("poaForm").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+
+  // ----- 위임장 PNG -----
+  function wrapCharLines(ctx, text, maxWidth) {
+    var lines = [], line = "";
+    var chars = String(text || "").split("");
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === "\n") { lines.push(line); line = ""; continue; }
+      var test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line !== "") { lines.push(line); line = ch; }
+      else line = test;
+    }
+    if (line !== "") lines.push(line);
+    return lines;
+  }
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("signature load fail")); };
+      img.src = src;
+    });
+  }
+  function buildPoaPngCanvas(c, sigImg) {
+    var W = 900, H = 1260;
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var g = cv.getContext("2d");
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#0F3D5E"; g.fillRect(0, 0, W, 168);
+    g.fillStyle = "#0EA5A4"; g.fillRect(0, 168, W, 6);
+
+    g.textBaseline = "alphabetic"; g.textAlign = "left";
+    g.fillStyle = "#FFFFFF";
+    g.font = '800 44px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("보험청구확인 위임장", 52, 78);
+    g.fillStyle = "#8FE3E2";
+    g.font = '700 23px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("보상체크 · 1회에 한한 한정 위임장", 52, 120);
+
+    g.textAlign = "right";
+    g.fillStyle = "#FFFFFF";
+    g.font = '800 30px "Consolas", "Menlo", monospace';
+    g.fillText(c.id, W - 52, 78);
+    g.fillStyle = "#BFE3F2";
+    g.font = '600 19px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("접수코드", W - 52, 112);
+    g.textAlign = "left";
+
+    var y = 232;
+    var left = 56;
+    var maxW = W - 112;
+
+    g.fillStyle = "#0F3D5E";
+    g.font = '800 26px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("위임인 정보", left, y); y += 34;
+    g.strokeStyle = "#DCE6EE"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(left, y - 10); g.lineTo(W - 56, y - 10); g.stroke();
+
+    g.font = '500 23px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    var info = [
+      ["위임인 성명", c.name],
+      ["생년월일 앞 6자리", String(c.birth6 || "").replace(/(\d{2})(\d{2})(\d{2})/, "$1-$2-$3") + "  (주민등록번호 뒷자리 미입력)"],
+      ["연락처", c.phone],
+      ["가입 보험사", (c.insurers || []).join(", ")],
+      ["확인 요청 사유", c.reason]
+    ];
+    info.forEach(function (row) {
+      g.fillStyle = "#516475";
+      g.font = '600 21px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      g.fillText(row[0], left, y);
+      g.fillStyle = "#0F1F2E";
+      g.font = '600 23px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      var lines = wrapCharLines(g, row[1], maxW - 190);
+      lines.slice(0, 2).forEach(function (ln, i) { g.fillText(ln, left + 190, y + i * 30); });
+      y += 30 * Math.max(1, Math.min(2, lines.length)) + 10;
+    });
+
+    y += 12;
+    g.fillStyle = "#0F3D5E";
+    g.font = '800 26px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("위임 내용 (1회에 한함)", left, y); y += 34;
+    g.strokeStyle = "#DCE6EE"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(left, y - 10); g.lineTo(W - 56, y - 10); g.stroke();
+
+    var body = [
+      "1. 본인(위임인)은 위 기재 보험사에 대하여 ‘가입 보험의 청구 가능 여부 및 지급 내역 확인’을 1회에 한하여 위임합니다.",
+      "2. 본 위임장은 1회의 확인이 완료되는 즉시 자동으로 만료되며, 확인 완료 전이라도 작성일로부터 14일이 지나면 자동 만료됩니다.",
+      "3. 본 위임장은 언제든 접수코드를 통해 위임을 철회할 수 있습니다.",
+      "4. 주민등록번호 뒷자리는 수집하지 않으며, 생년월일 앞 6자리까지만 기재합니다."
+    ];
+    g.fillStyle = "#0F1F2E";
+    g.font = '500 21px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    body.forEach(function (b) {
+      var lines = wrapCharLines(g, b, maxW);
+      lines.forEach(function (ln) { g.fillText(ln, left, y); y += 31; });
+      y += 8;
+    });
+
+    y += 8;
+    g.fillStyle = "#516475";
+    g.font = '600 21px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("유효기간", left, y);
+    g.fillStyle = "#0F1F2E";
+    g.font = '700 22px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText(fmtDateTime(c.created_at) + " 작성 ~ " + fmtDateTime(c.poa_expires_at) + "까지 (1회 확인 완료 시 즉시 만료)", left + 120, y);
+    y += 46;
+
+    // 서명 영역
+    var sigBoxX = 500, sigBoxW = W - 56 - sigBoxX, sigBoxH = 150;
+    g.fillStyle = "#F7FAFC";
+    g.fillRect(sigBoxX, y, sigBoxW, sigBoxH);
+    g.strokeStyle = "#B9CBDA"; g.lineWidth = 2;
+    g.strokeRect(sigBoxX, y, sigBoxW, sigBoxH);
+    if (sigImg) {
+      var maxIW = sigBoxW - 20, maxIH = sigBoxH - 16;
+      var scale = Math.min(maxIW / sigImg.width, maxIH / sigImg.height, 1);
+      var iw = sigImg.width * scale, ih = sigImg.height * scale;
+      g.drawImage(sigImg, sigBoxX + (sigBoxW - iw) / 2, y + (sigBoxH - ih) / 2, iw, ih);
+    }
+    g.fillStyle = "#516475";
+    g.font = '600 20px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("위임인 서명", left, y + 30);
+    g.fillStyle = "#0F1F2E";
+    g.font = '600 22px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText(c.name + "  (서명)", left, y + 66);
+    g.fillStyle = "#516475";
+    g.font = '500 20px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    g.fillText("작성일: " + fmtDate(c.created_at), left, y + 104);
+
+    y += sigBoxH + 48;
+    g.strokeStyle = "#DCE6EE"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(left, y); g.lineTo(W - 56, y); g.stroke();
+    y += 30;
+    g.fillStyle = "#8496A6";
+    g.font = '500 17px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    var foot = "본 문서는 보상체크(내 보험 청구 도우미)의 1회 한정 위임장입니다. 약관 정보 기반의 청구 가능 항목·필요 서류·지급 내역 대조 보조 도구이며, 실제 보험금 지급·면책의 최종 판단은 해당 보험사가 합니다.";
+    wrapCharLines(g, foot, maxW).forEach(function (ln) { g.fillText(ln, left, y); y += 25; });
+    return cv;
+  }
+  function downloadCanvasPng(canvas, filename) {
+    return new Promise(function (resolve) {
+      function doDownload(url, revoke) {
+        var a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        if (revoke) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+        resolve(true);
+      }
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { doDownload(canvas.toDataURL("image/png"), false); return; }
+          doDownload(URL.createObjectURL(blob), true);
+        }, "image/png");
+      } else doDownload(canvas.toDataURL("image/png"), false);
+    });
+  }
+  function downloadPoaPng() {
+    if (!currentCase) return;
+    var c = currentCase;
+    var sigSrc = c.signature || "";
+    var p = sigSrc ? loadImage(sigSrc).catch(function () { return null; }) : Promise.resolve(null);
+    p.then(function (img) {
+      var cv = buildPoaPngCanvas(c, img);
+      return downloadCanvasPng(cv, "보상체크_위임장_" + c.id + ".png");
+    }).then(function () {
+      toast("위임장 PNG 이미지를 저장했습니다.");
+    }).catch(function () {
+      toast("이미지를 만들지 못했습니다. 다시 시도해 주세요.");
+    });
+  }
+
+  // ----- 위임장 인쇄 -----
+  function printPoa() {
+    if (!currentCase) return;
+    var c = currentCase;
+    var html = "<h1>보험청구확인 위임장 (1회에 한함)</h1>";
+    html += "<p>접수코드: <b>" + esc(c.id) + "</b> · 작성일: " + esc(fmtDateTime(c.created_at)) + "</p>";
+    html += "<table>";
+    html += "<tr><th>위임인 성명</th><td>" + esc(c.name) + "</td></tr>";
+    html += "<tr><th>생년월일 앞 6자리</th><td>" + esc(String(c.birth6 || "").replace(/(\d{2})(\d{2})(\d{2})/, "$1-$2-$3")) + " (주민등록번호 뒷자리 미입력)</td></tr>";
+    html += "<tr><th>연락처</th><td>" + esc(c.phone) + "</td></tr>";
+    html += "<tr><th>가입 보험사</th><td>" + esc((c.insurers || []).join(", ")) + "</td></tr>";
+    html += "<tr><th>확인 요청 사유</th><td>" + esc(c.reason) + "</td></tr>";
+    html += "<tr><th>유효기간</th><td>" + esc(fmtDateTime(c.poa_expires_at)) + "까지 · 1회 확인 완료 시 즉시 자동 만료</td></tr>";
+    html += "</table>";
+    html += "<h2>위임 내용</h2>";
+    html += "<ol><li>본인(위임인)은 위 기재 보험사에 대하여 ‘가입 보험의 청구 가능 여부 및 지급 내역 확인’을 1회에 한하여 위임합니다.</li>";
+    html += "<li>본 위임장은 1회의 확인이 완료되는 즉시 자동으로 만료되며, 확인 완료 전이라도 작성일로부터 14일이 지나면 자동 만료됩니다.</li>";
+    html += "<li>본 위임장은 언제든 접수코드를 통해 철회할 수 있습니다.</li>";
+    html += "<li>주민등록번호 뒷자리는 수집하지 않습니다.</li></ol>";
+    html += "<div class='pr-sig'><div>위임인 서명: " + esc(c.name) + "</div>";
+    if (c.signature) html += "<img alt='서명' src='" + esc(c.signature) + "'>";
+    html += "</div>";
+    html += "<p class='pr-foot'>본 문서는 보상체크(내 보험 청구 도우미)의 1회 한정 위임장입니다. 약관 정보 기반의 청구 가능 항목·필요 서류·지급 내역 대조 보조 도구이며, 실제 보험금 지급·면책의 최종 판단은 해당 보험사가 합니다.</p>";
+    $("printArea").innerHTML = html;
+    try { window.print(); } catch (e) { toast("인쇄 창을 열지 못했습니다."); }
+  }
+
+  // ------------------------------------------------------------
+  //  탭 3 : 청구가능 모니터
+  // ------------------------------------------------------------
+  var monitorCase = null, monitorPolicies = [], monitorSpecific = 0;
+  var claimTableAll = loadLS(KEYS.claim, {});
+  if (!claimTableAll || typeof claimTableAll !== "object") claimTableAll = {};
+
+  function refreshLastChip() {
+    var chip = $("monLastChip");
+    var code = "";
+    try { code = localStorage.getItem(KEYS.last) || ""; } catch (e) {}
+    if (!chip) return;
+    if (code) { chip.hidden = false; chip.textContent = "최근 접수코드: " + code + " · 눌러서 조회"; }
+    else chip.hidden = true;
+  }
+
+  function effectivePoaStatus(c) {
+    var st = c.poa_status || "유효";
+    if (st === "유효" && c.poa_expires_at && new Date(c.poa_expires_at).getTime() < Date.now()) st = "기간만료";
+    return st;
+  }
+  function normalizeCase(c) {
+    c = c || {};
+    var insurers = c.insurers;
+    if (typeof insurers === "string") {
+      try { insurers = JSON.parse(insurers); } catch (e) { insurers = insurers.split(/[|,]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+    }
+    if (!Array.isArray(insurers)) insurers = [];
+    var ans = c.answer;
+    if (typeof ans === "string") { try { ans = JSON.parse(ans); } catch (e) { ans = {}; } }
+    if (!ans || typeof ans !== "object") ans = {};
+    if (!Array.isArray(ans.items)) ans.items = [];
+    return {
+      id: String(c.id || ""),
+      created_at: String(c.created_at || ""),
+      name: String(c.name || ""),
+      insurers: insurers,
+      reason: String(c.reason || ""),
+      poa_status: effectivePoaStatus(c),
+      poa_expires_at: String(c.poa_expires_at || ""),
+      poa_used_at: String(c.poa_used_at || ""),
+      status: String(c.status || "접수"),
+      answer: ans,
+      updated_at: String(c.updated_at || "")
+    };
+  }
+
+  function fetchCase(code) {
+    var api = getApiUrl();
+    if (api) {
+      return apiGet({ action: "case", code: code }).then(function (data) {
+        if (data && data.ok && data.case) return normalizeCase(data.case);
+        if (data && data.error === "not_found") return null;
+        throw new Error((data && data.error) || "조회하지 못했습니다.");
+      });
+    }
+    var list = loadLS(KEYS.cases, []);
+    if (!Array.isArray(list)) list = [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id || "").toUpperCase() === code) return Promise.resolve(normalizeCase(list[i]));
+    }
+    return Promise.resolve(null);
+  }
+
+  function doLookup(rawCode) {
+    var code = String(rawCode != null ? rawCode : $("monCode").value).trim().toUpperCase();
+    $("monCode").value = code;
+    var err = $("monError");
+    err.hidden = true;
+    if (!/^INS-\d{8}-\d{4}$/.test(code)) {
+      err.textContent = "접수코드 형식이 올바르지 않습니다. 예: INS-20261230-0001";
+      err.hidden = false;
+      return Promise.resolve();
+    }
+    var btn = $("monLookupBtn");
+    btn.disabled = true;
+    return fetchCase(code).then(function (c) {
+      if (!c) {
+        err.textContent = "해당 접수코드를 찾을 수 없습니다. 접수코드를 다시 확인해 주세요.";
+        err.hidden = false;
+        $("monResult").hidden = true;
+        monitorCase = null;
+        return;
+      }
+      monitorCase = c;
+      try { localStorage.setItem(KEYS.last, c.id); } catch (e) {}
+      refreshLastChip();
+      return getPoliciesFor([c.name, c.id].join(",")).then(function (pr) {
+        monitorPolicies = pr.list || [];
+        monitorSpecific = pr.specific || 0;
+        renderMonitor();
+        $("monResult").hidden = false;
+      });
+    }).catch(function (e2) {
+      err.textContent = "조회하지 못했습니다: " + (e2 && e2.message ? e2.message : "네트워크 확인");
+      err.hidden = false;
+    }).then(function () {
+      btn.disabled = false;
+    });
+  }
+
+  function statusBadgeOf(c) {
+    var s = CONSUMER_STATUS[c.status] || CONSUMER_STATUS["접수"];
+    return '<span class="' + s.cls + '">' + esc(s.label) + "</span>";
+  }
+  function poaBadgeOf(st) {
+    if (st === "유효") return '<span class="stat-badge ok">위임 유효</span>';
+    if (st === "만료됨(1회 사용 완료)") return '<span class="stat-badge dark">만료됨(1회 사용 완료)</span>';
+    if (st === "철회됨") return '<span class="stat-badge bad">철회됨</span>';
+    return '<span class="stat-badge gray">기간만료</span>';
+  }
+
+  function judgeClaimRow(r) {
+    var e = String(r.expected == null ? "" : r.expected).trim();
+    var a = String(r.actual == null ? "" : r.actual).trim();
+    var hasE = e !== "" && isFinite(Number(e));
+    var hasA = a !== "" && isFinite(Number(a));
+    if (!hasE && !hasA) return { kind: "neu", label: "미입력", diff: null };
+    if (hasE && !hasA) return { kind: "neu", label: "수령액 입력 대기", diff: null };
+    if (!hasE && hasA) return { kind: "neu", label: "예상액 입력 필요", diff: null };
+    var d = Math.round(Number(e) - Number(a));
+    if (d > 0) return { kind: "bad", label: "누락 의심", diff: d };
+    if (d === 0) return { kind: "ok", label: "일치", diff: 0 };
+    return { kind: "warn", label: "예상보다 초과", diff: d };
+  }
+  function claimRowHtml(row) {
+    var j = judgeClaimRow(row);
+    var diffTxt = j.diff === null ? "차액 -" : "차액 " + (j.diff > 0 ? "+" : "") + fmtWon(j.diff);
+    return '<div class="ct-row" data-row>' +
+      '<input type="text" class="ct-name" maxlength="40" placeholder="항목명 (예: 도수치료)" aria-label="항목명" value="' + esc(row.name || "") + '">' +
+      '<label class="ct-cell"><span>청구 예상액</span><input type="number" inputmode="numeric" class="ct-exp" min="0" step="1" placeholder="0" aria-label="청구 예상액" value="' + esc(row.expected == null ? "" : row.expected) + '"></label>' +
+      '<label class="ct-cell"><span>실제 수령액</span><input type="number" inputmode="numeric" class="ct-act" min="0" step="1" placeholder="0" aria-label="실제 수령액" value="' + esc(row.actual == null ? "" : row.actual) + '"></label>' +
+      '<div class="ct-foot"><span class="ct-diff">' + esc(diffTxt) + '</span><span class="ct-judge ' + j.kind + '">' + esc(j.label) + '</span><button type="button" class="btn sm ct-del" data-act="ct-del">삭제</button></div>' +
+      "</div>";
+  }
+  function getClaimRows(code) {
+    var map = loadLS(KEYS.claim, {});
+    if (!map || typeof map !== "object") map = {};
+    if (Array.isArray(map[code])) return map[code];
+    // 처음이면 관리자 답변의 청구 가능 항목으로 예상액을 미리 채워 둔다
+    var ans = (monitorCase && monitorCase.answer) || {};
+    var items = Array.isArray(ans.items) ? ans.items : [];
+    if (items.length) {
+      return items.map(function (it) { return { name: it.name || "", expected: it.amount ? String(it.amount) : "", actual: "" }; });
+    }
+    return [{ name: "", expected: "", actual: "" }];
+  }
+  function saveClaimRows(code, rows) {
+    var map = loadLS(KEYS.claim, {});
+    if (!map || typeof map !== "object") map = {};
+    map[code] = rows;
+    saveLS(KEYS.claim, map);
+  }
+
+  function renderMonitor() {
+    var c = monitorCase;
+    if (!c) return;
+    var stInfo = CONSUMER_STATUS[c.status] || CONSUMER_STATUS["접수"];
+    var stepIdx = stInfo.step;
+    var poa = c.poa_status;
+
+    // ---- 1. 상태 ----
+    var html = '<div class="card mon-top">';
+    html += '<div class="mon-code-row"><span class="mon-code" id="monCodeText">' + esc(c.id) + "</span>" + statusBadgeOf(c) + "</div>";
+    html += '<p class="hint">접수일시 ' + esc(fmtDateTime(c.created_at)) + " · 위임인 " + esc(maskName(c.name)) + " · 최근 갱신 " + esc(fmtDateTime(c.updated_at)) + "</p>";
+    html += '<ol class="steps" aria-label="진행 상태">';
+    STEP_LABELS.forEach(function (lb, i) {
+      var cls = "todo", n = String(i + 1);
+      if (stepIdx === 3) {
+        if (i < 2) cls = "done";
+        else if (i === 2) cls = "skip";
+        else cls = "done active";
+      } else {
+        if (i < stepIdx) cls = "done";
+        else if (i === stepIdx) cls = "active";
+        else cls = "todo";
+      }
+      html += '<li class="' + cls + '" data-n="' + n + '">' + esc(lb) + "</li>";
+    });
+    html += "</ol></div>";
+
+    // ---- 2. 위임장 상태 ----
+    html += '<div class="card"><h3 class="sec-title">✍️ 1회 위임장 상태</h3>';
+    html += '<div class="mon-code-row">' + poaBadgeOf(poa) + "</div>";
+    html += '<dl class="kv">';
+    html += "<dt>요청 사유</dt><dd>" + esc(c.reason || "-") + "</dd>";
+    html += "<dt>가입 보험사</dt><dd>" + esc((c.insurers || []).join(", ") || "-") + "</dd>";
+    html += "<dt>유효기간</dt><dd>" + esc(fmtDateTime(c.poa_expires_at)) + "까지 <span class='opt'>(1회 확인 완료 시 즉시 만료)</span></dd>";
+    if (c.poa_used_at) html += "<dt>1회 사용 시각</dt><dd>" + esc(fmtDateTime(c.poa_used_at)) + "</dd>";
+    html += "</dl>";
+    if (poa === "유효") {
+      html += '<div style="margin-top:10px"><button type="button" class="btn sm" id="monRevokeBtn" data-act="revoke">위임 철회하기</button></div>';
+      html += '<p class="hint">언제든 철회할 수 있습니다. 철회하면 이 위임장으로는 더 이상 확인할 수 없습니다.</p>';
+    } else if (poa === "만료됨(1회 사용 완료)") {
+      html += '<p class="hint">1회 확인이 완료되어 위임장이 자동 만료되었습니다. 같은 위임장으로 다시 요청할 수 없습니다.</p>';
+    } else if (poa === "철회됨") {
+      html += '<p class="hint">위임인이 철회한 위임장입니다.</p>';
+    } else {
+      html += '<p class="hint">작성 후 14일이 지나 자동 만료된 위임장입니다. 다시 확인하려면 새 위임장을 작성해 주세요.</p>';
+    }
+    html += "</div>";
+
+    // ---- 3. 가입 약관 자동 점검 ----
+    html += '<div class="card"><h3 class="sec-title">📄 가입 약관 자동 점검</h3>';
+    if (!monitorPolicies.length) {
+      html += '<p class="empty-line">등록된 약관이 없습니다. ‘1회 위임장’으로 접수하면 관리자가 약관을 등록·매칭합니다.</p>';
+    } else {
+      if (!monitorSpecific) html += '<p class="hint">이름·접수코드와 일치하는 개인 약관은 아직 없어, 공통·예시 약관으로 점검했습니다.</p>';
+      monitorPolicies.forEach(function (p) {
+        html += '<div class="pcard">';
+        html += '<div class="pcard-title">' + esc(p.insurer) + " · " + esc(p.product) + (p.year ? ' <span class="yr">(' + esc(p.year) + ")</span>" : "") + "</div>";
+        html += '<div class="pcard-meta">' + (p.is_sample ? '<span class="badge sample">예시 샘플 약관</span>' : "") + "<span>" + (p.identifier ? "식별자: " + esc(p.identifier) : "공통 약관") + "</span></div>";
+        var kws = kwList(p).slice(0, 12);
+        if (kws.length) {
+          html += '<div class="kw-chips">';
+          kws.forEach(function (k) {
+            var r = analyzePolicy(p, [k]);
+            var v = VERDICTS[r.verdict] || VERDICTS.check;
+            html += '<span class="kwchip ' + v.cls + '">' + esc(k) + " · " + esc(v.label) + "</span>";
+          });
+          html += "</div>";
+        }
+        html += "</div>";
+      });
+    }
+    html += "</div>";
+
+    // ---- 4. 맞춤 답변 ----
+    var a = c.answer || {};
+    var hasAns = (a.items && a.items.length) || a.expected || a.docs || a.exclusions || a.memo;
+    html += '<div class="card" id="monAnswer"><h3 class="sec-title">📝 관리자 맞춤 답변</h3>';
+    if (!hasAns) {
+      html += '<div class="placeholder-box">' + (c.status === "1회 확인 완료" ? "관리자 확인이 완료되었습니다. 맞춤 답변 내용이 등록되지 않았습니다." : "관리자가 약관을 확인하고 맞춤 답변을 등록하면 여기에 표시됩니다. (현재 상태: " + esc(stInfo.label) + ")") + "</div>";
+    } else {
+      if (a.items && a.items.length) {
+        html += '<div class="ans-items" id="monAnsItems">';
+        a.items.forEach(function (it) {
+          html += '<div class="ans-item"><div class="ai-name"><span>' + esc(it.name) + "</span>" + (it.amount ? '<span class="ai-amt">예상 ' + esc(fmtWon(it.amount)) + "</span>" : "") + "</div>" + (it.note ? '<div class="ai-note">' + esc(it.note) + "</div>" : "") + "</div>";
+        });
+        html += "</div>";
+      }
+      function ansSec(title, val, cls) {
+        if (!val) return "";
+        return '<div class="ans-sec ' + (cls || "") + '"><h4>' + esc(title) + "</h4><p>" + esc(val) + "</p></div>";
+      }
+      html += ansSec("예상 지급·확인 기준", a.expected, "");
+      html += ansSec("필요 서류", a.docs, "");
+      html += ansSec("면책·주의사항", a.exclusions, "warn");
+      html += ansSec("관리자 메모", a.memo, "");
+      if (a.updated_at) html += '<p class="tiny">답변 등록: ' + esc(fmtDateTime(a.updated_at)) + "</p>";
+    }
+    html += "</div>";
+
+    // ---- 5. 지급액 대조표 ----
+    var rows = getClaimRows(c.id);
+    html += '<div class="card" id="monClaim"><h3 class="sec-title">📊 지급액 대조표 <span class="opt">(청구 예상액 vs 실제 수령액)</span></h3>';
+    html += '<p class="hint">항목별로 <b>청구 예상액</b>과 <b>실제 수령액</b>을 넣으면 차액을 자동으로 계산하고 누락 의심을 표시합니다.</p>';
+    html += '<div class="claim-table" id="claimTable">';
+    rows.forEach(function (r) { html += claimRowHtml(r); });
+    html += "</div>";
+    html += '<button type="button" class="btn sm" id="claimAddBtn" data-act="ct-add" style="margin-top:8px">+ 항목 추가</button>';
+    html += '<div class="ct-totals" id="claimTotals"></div>';
+    html += '<div class="claim-warn" id="claimWarn"></div>';
+    html += '<p class="tiny">차액 = 청구 예상액 − 실제 수령액. 자기부담금·한도 초과분은 정상 차감일 수 있으니 지급 내역서의 공제 항목을 함께 확인하세요.</p>';
+    html += "</div>";
+
+    $("monResult").innerHTML = html;
+    recomputeClaim(false);
+  }
+
+  function collectClaimRows() {
+    var table = $("claimTable");
+    if (!table) return [];
+    var rows = [];
+    var els = table.querySelectorAll(".ct-row");
+    for (var i = 0; i < els.length; i++) {
+      rows.push({
+        name: els[i].querySelector(".ct-name").value,
+        expected: els[i].querySelector(".ct-exp").value,
+        actual: els[i].querySelector(".ct-act").value
+      });
+    }
+    return rows;
+  }
+  function recomputeClaim(save) {
+    var table = $("claimTable");
+    if (!table) return;
+    var els = table.querySelectorAll(".ct-row");
+    var sumE = 0, sumA = 0, hasAnyE = false, hasAnyA = false, missingCount = 0, allFilled = els.length > 0, allMatch = true;
+    for (var i = 0; i < els.length; i++) {
+      var name = els[i].querySelector(".ct-name").value;
+      var expV = els[i].querySelector(".ct-exp").value;
+      var actV = els[i].querySelector(".ct-act").value;
+      var j = judgeClaimRow({ expected: expV, actual: actV });
+      var diffEl = els[i].querySelector(".ct-diff");
+      var judgeEl = els[i].querySelector(".ct-judge");
+      diffEl.textContent = j.diff === null ? "차액 -" : "차액 " + (j.diff > 0 ? "+" : "") + fmtWon(j.diff);
+      judgeEl.textContent = j.label;
+      judgeEl.className = "ct-judge " + j.kind;
+      var hasE = String(expV).trim() !== "" && isFinite(Number(expV));
+      var hasA = String(actV).trim() !== "" && isFinite(Number(actV));
+      if (hasE) { sumE += Number(expV); hasAnyE = true; }
+      if (hasA) { sumA += Number(actV); hasAnyA = true; }
+      if (hasE && hasA) { if (Number(expV) - Number(actV) > 0) { missingCount++; allMatch = false; } else if (Number(expV) - Number(actV) < 0) allMatch = false; }
+      else allFilled = false;
+    }
+    var totalDiff = sumE - sumA;
+    var tot = $("claimTotals");
+    if (tot) {
+      tot.innerHTML =
+        '<div class="ct-total"><span>청구 예상액 합계</span><b>' + esc(hasAnyE ? fmtWon(sumE) : "-") + "</b></div>" +
+        '<div class="ct-total"><span>실제 수령액 합계</span><b>' + esc(hasAnyA ? fmtWon(sumA) : "-") + "</b></div>" +
+        '<div class="ct-total' + (missingCount ? " diff-bad" : "") + '"><span>차액 합계</span><b>' + esc((hasAnyE || hasAnyA) ? fmtWon(totalDiff) : "-") + "</b></div>";
+    }
+    var warn = $("claimWarn");
+    if (warn) {
+      warn.className = "claim-warn";
+      if (missingCount > 0) {
+        warn.classList.add("bad");
+        warn.textContent = "⚠ 누락 의심 " + missingCount + "건 · 차액 합계 " + fmtWon(totalDiff) + " — 보험사 지급 내역서와 대조해 확인하세요.";
+      } else if (allFilled && allMatch) {
+        warn.classList.add("ok");
+        warn.textContent = "✅ 예상 금액과 실제 수령액이 일치합니다.";
+      } else {
+        warn.textContent = "실제 수령액을 입력하면 차액을 자동으로 계산합니다.";
+      }
+    }
+    if (save !== false && monitorCase) saveClaimRows(monitorCase.id, collectClaimRows());
+  }
+
+  function revokePoa(btn) {
+    if (!monitorCase) return;
+    if (btn.getAttribute("data-confirm") !== "1") {
+      btn.setAttribute("data-confirm", "1");
+      btn.classList.add("danger");
+      btn.textContent = "정말 철회할까요? 다시 눌러 주세요";
+      return;
+    }
+    var code = monitorCase.id;
+    var api = getApiUrl();
+    function done(c) {
+      if (c) { monitorCase = normalizeCase(c); monitorCase.poa_status = "철회됨"; }
+      renderMonitor();
+      toast("위임이 철회되었습니다.");
+    }
+    if (api) {
+      apiPost({ action: "poa_revoke", code: code }).then(function (data) {
+        if (data && data.ok) return data.case;
+        if (data && data.error === "not_active") { toast("이미 유효하지 않은 위임장입니다."); return fetchCase(code); }
+        throw new Error((data && data.error) || "철회하지 못했습니다.");
+      }).then(function (c) {
+        if (c && c.case) c = c.case;
+        if (c && c.poa_status) { monitorCase = normalizeCase(c); renderMonitor(); toast("위임 상태를 새로 불러왔습니다."); }
+        else if (c) done(c);
+      }).catch(function (e) {
+        toast("철회하지 못했습니다: " + (e && e.message ? e.message : "네트워크 확인"));
+      });
+      return;
+    }
+    var list = loadLS(KEYS.cases, []);
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].id || "").toUpperCase() === code) {
+          list[i].poa_status = "철회됨";
+          list[i].updated_at = new Date().toISOString();
+          saveLS(KEYS.cases, list);
+          done(list[i]);
+          return;
+        }
+      }
+    }
+    toast("접수 정보를 찾을 수 없습니다.");
+  }
+
+  // ------------------------------------------------------------
+  //  카카오톡 인앱 배너
+  // ------------------------------------------------------------
+  function initKakao() {
+    if (!isKakao()) return;
+    var banner = $("kakaoBanner");
+    banner.hidden = false;
+    var open = $("kakaoOpen");
+    open.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+    $("kakaoClose").addEventListener("click", function () { banner.hidden = true; });
+  }
+
+  // ------------------------------------------------------------
+  //  이벤트 연결
+  // ------------------------------------------------------------
+  function bindEvents() {
+    // 탭
+    var tabBtns = document.querySelectorAll(".tabs [role=tab]");
+    for (var i = 0; i < tabBtns.length; i++) {
+      tabBtns[i].addEventListener("click", function (e) {
+        switchTab(e.currentTarget.getAttribute("data-tab"));
+      });
+    }
+
+    // 음성
+    $("micBtn").addEventListener("click", startVoice);
+    $("voiceNoteClose").addEventListener("click", function () { $("voiceNote").hidden = true; });
+
+    // 질문
+    $("askForm").addEventListener("submit", function (e) { e.preventDefault(); doAsk(); });
+    $("quickChips").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-q]") : null;
+      if (!b) return;
+      $("askInput").value = b.getAttribute("data-q");
+      doAsk(b.getAttribute("data-q"));
+    });
+    $("askResult").addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#toPoaFromAsk")) { prefillPoaFromResult(); switchTab("poa"); }
+      else if (t.closest("#toMonFromAsk")) { switchTab("monitor"); }
+    });
+
+    // 위임장
+    $("insurerChips").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-ins]") : null;
+      if (b) toggleInsurer(b);
+    });
+    $("poaBirth").addEventListener("input", function () {
+      var el = $("poaBirth");
+      var v = digitsOnly(el.value).slice(0, 6);
+      if (el.value !== v) el.value = v;
+      var hint = $("birthHint");
+      if (v.length === 6) { hint.textContent = "6자리 입력 완료 ✓ (뒷자리는 입력하지 않습니다)"; hint.style.color = "var(--ok)"; }
+      else { hint.textContent = "숫자 6자리만 입력하세요 (" + v.length + "/6). 주민등록번호 뒷자리는 절대 입력하지 마세요."; hint.style.color = ""; }
+    });
+    $("poaPhone").addEventListener("input", function () {
+      var el = $("poaPhone");
+      var d = digitsOnly(el.value).slice(0, 11);
+      el.value = d.length >= 10 ? formatPhone(d) : d;
+    });
+    $("sigClearBtn").addEventListener("click", clearSig);
+
+    if ($("sigCanvas")) {
+      sigCanvas = $("sigCanvas");
+      sigCanvas.addEventListener("pointerdown", function (e) {
+        if (!sigInited) initSigCanvas();
+        if (!sigCtx) return;
+        e.preventDefault();
+        try { sigCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+        var p = sigPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+        sigLast = p;
+        sigDown = true;
+      });
+      sigCanvas.addEventListener("pointermove", function (e) {
+        if (!sigDown || !sigCtx) return;
+        e.preventDefault();
+        var p = sigPos(e);
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+        if (sigLast && (Math.abs(p.x - sigLast.x) + Math.abs(p.y - sigLast.y)) > 1.5) {
+          sigDrawn = true;
+          sigLast = p;
+          updateSigPlaceholder();
+        }
+      });
+      function endStroke() { sigDown = false; }
+      sigCanvas.addEventListener("pointerup", endStroke);
+      sigCanvas.addEventListener("pointercancel", endStroke);
+      sigCanvas.addEventListener("pointerleave", function () { sigDown = false; });
+    }
+    window.addEventListener("resize", function () {
+      if (currentTab === "poa" && !sigInited) initSigCanvas();
+    });
+
+    $("poaForm").addEventListener("submit", submitPoa);
+    $("poaCopyBtn").addEventListener("click", function () {
+      if (currentCase) copyText(currentCase.id, "접수코드를 복사했습니다.");
+    });
+    $("poaPngBtn").addEventListener("click", downloadPoaPng);
+    $("poaPrintBtn").addEventListener("click", printPoa);
+    $("poaGoMonitorBtn").addEventListener("click", function () {
+      if (currentCase) $("monCode").value = currentCase.id;
+      switchTab("monitor");
+      if (currentCase) doLookup(currentCase.id);
+    });
+    $("poaNewBtn").addEventListener("click", resetPoaForm);
+
+    // 모니터
+    $("monForm").addEventListener("submit", function (e) { e.preventDefault(); doLookup(); });
+    $("monLastChip").addEventListener("click", function () {
+      var code = "";
+      try { code = localStorage.getItem(KEYS.last) || ""; } catch (e) {}
+      if (code) { $("monCode").value = code; doLookup(code); }
+    });
+    $("monResult").addEventListener("input", function (e) {
+      var t = e.target;
+      if (!t || !t.classList) return;
+      if (t.classList.contains("ct-name") || t.classList.contains("ct-exp") || t.classList.contains("ct-act")) recomputeClaim(true);
+    });
+    $("monResult").addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var del = t.closest('[data-act="ct-del"]');
+      if (del) {
+        var row = del.closest(".ct-row");
+        var table = $("claimTable");
+        if (row && table) {
+          if (table.querySelectorAll(".ct-row").length <= 1) {
+            row.querySelector(".ct-name").value = "";
+            row.querySelector(".ct-exp").value = "";
+            row.querySelector(".ct-act").value = "";
+          } else {
+            row.parentNode.removeChild(row);
+          }
+          recomputeClaim(true);
+        }
+        return;
+      }
+      if (t.closest('[data-act="ct-add"]')) {
+        var tb = $("claimTable");
+        if (tb) {
+          var tmp = document.createElement("div");
+          tmp.innerHTML = claimRowHtml({ name: "", expected: "", actual: "" });
+          tb.appendChild(tmp.firstChild);
+          recomputeClaim(true);
+        }
+        return;
+      }
+      var rev = t.closest('[data-act="revoke"]');
+      if (rev) revokePoa(rev);
+    });
+  }
+
+  // ------------------------------------------------------------
+  //  시작
+  // ------------------------------------------------------------
+  function initFromQuery() {
+    var qp;
+    try { qp = new URLSearchParams(location.search); } catch (e) { return; }
+    var code = qp.get("code");
+    var tab = qp.get("tab");
+    if (code) {
+      $("monCode").value = code;
+      switchTab("monitor");
+      doLookup(code);
+    } else if (tab === "poa" || tab === "monitor") {
+      switchTab(tab);
+    }
+  }
+
+  renderQuickChips();
+  renderInsurerChips();
+  initKakao();
+  bindEvents();
+  refreshLastChip();
+  initFromQuery();
+})();
+</script>
+</body>
+</html>
